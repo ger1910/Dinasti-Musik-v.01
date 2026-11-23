@@ -1,8 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import os from 'os';
 import { DatabaseSchema } from '@/types';
-
-const DB_PATH = path.join(process.cwd(), 'data', 'db.json');
 
 const INITIAL_SCHEMA: DatabaseSchema = {
   storeConfig: {
@@ -184,31 +183,83 @@ const INITIAL_SCHEMA: DatabaseSchema = {
   ]
 };
 
+// Global in-memory cache to maintain state across handler calls in the same container
+let memoryDBCache: DatabaseSchema | null = null;
+
+function getPrimaryDBPath(): string {
+  // If running in Vercel / serverless environment, cwd is read-only
+  if (process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME) {
+    return path.join(os.tmpdir(), 'dinasti_db.json');
+  }
+  return path.join(process.cwd(), 'data', 'db.json');
+}
+
+function getFallbackReadPath(): string {
+  return path.join(process.cwd(), 'data', 'db.json');
+}
+
 export function readDB(): DatabaseSchema {
+  if (memoryDBCache) {
+    return memoryDBCache;
+  }
+
+  const primaryPath = getPrimaryDBPath();
+  const fallbackPath = getFallbackReadPath();
+
   try {
-    if (!fs.existsSync(DB_PATH)) {
-      writeDB(INITIAL_SCHEMA);
-      return INITIAL_SCHEMA;
+    // 1. Try primary path (e.g. /tmp/dinasti_db.json on Vercel)
+    if (fs.existsSync(primaryPath)) {
+      const raw = fs.readFileSync(primaryPath, 'utf-8');
+      memoryDBCache = JSON.parse(raw);
+      return memoryDBCache!;
     }
-    const raw = fs.readFileSync(DB_PATH, 'utf-8');
-    return JSON.parse(raw);
+
+    // 2. Try static project data/db.json
+    if (fs.existsSync(fallbackPath)) {
+      const raw = fs.readFileSync(fallbackPath, 'utf-8');
+      memoryDBCache = JSON.parse(raw);
+      // Copy to writable primary path if different
+      if (primaryPath !== fallbackPath) {
+        try {
+          fs.writeFileSync(primaryPath, raw, 'utf-8');
+        } catch {}
+      }
+      return memoryDBCache!;
+    }
+
+    // 3. Fallback to initial schema
+    memoryDBCache = JSON.parse(JSON.stringify(INITIAL_SCHEMA));
+    writeDB(memoryDBCache!);
+    return memoryDBCache!;
   } catch (err) {
     console.error('[DB Service] Error reading database:', err);
-    return INITIAL_SCHEMA;
+    memoryDBCache = JSON.parse(JSON.stringify(INITIAL_SCHEMA));
+    return memoryDBCache!;
   }
 }
 
 export function writeDB(data: DatabaseSchema): boolean {
+  memoryDBCache = data;
+  const primaryPath = getPrimaryDBPath();
+
   try {
-    const dir = path.dirname(DB_PATH);
+    const dir = path.dirname(primaryPath);
     if (!fs.existsSync(dir)) {
       fs.mkdirSync(dir, { recursive: true });
     }
-    fs.writeFileSync(DB_PATH, JSON.stringify(data, null, 2), 'utf-8');
+    fs.writeFileSync(primaryPath, JSON.stringify(data, null, 2), 'utf-8');
     return true;
   } catch (err) {
-    console.error('[DB Service] Error writing database:', err);
-    return false;
+    console.warn('[DB Service] Warning writing primary database:', err);
+    // If writing primary failed (e.g. read-only cwd), try /tmp
+    try {
+      const tmpPath = path.join(os.tmpdir(), 'dinasti_db.json');
+      fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf-8');
+      return true;
+    } catch (tmpErr) {
+      console.error('[DB Service] Error writing fallback /tmp database:', tmpErr);
+      return false;
+    }
   }
 }
 

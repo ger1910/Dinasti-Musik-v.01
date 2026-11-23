@@ -11,11 +11,21 @@ export default function GoogleAuthCallbackPage() {
   useEffect(() => {
     async function handleAuth() {
       try {
-        // Ambil token dari hash fragment atau search query
-        const hash = window.location.hash.substring(1);
-        const params = new URLSearchParams(hash || window.location.search);
-        const idToken = params.get("id_token");
-        const accessToken = params.get("access_token");
+        // Ambil parameter dari hash fragment (#...) dan query search (?...)
+        const hash = window.location.hash.replace(/^#/, "");
+        const hashParams = new URLSearchParams(hash);
+        const searchParams = new URLSearchParams(window.location.search);
+
+        const idToken = hashParams.get("id_token") || searchParams.get("id_token");
+        const accessToken = hashParams.get("access_token") || searchParams.get("access_token");
+        const code = searchParams.get("code") || hashParams.get("code");
+        const authError = searchParams.get("error") || hashParams.get("error");
+        const errorDesc = searchParams.get("error_description") || hashParams.get("error_description");
+
+        if (authError) {
+          setError(`Google menolak otentikasi: ${errorDesc || authError}`);
+          return;
+        }
 
         // 1. Implicit flow (token / id_token di hash)
         if (idToken || accessToken) {
@@ -31,13 +41,13 @@ export default function GoogleAuthCallbackPage() {
               if (userinfoRes.ok) {
                 const info = await userinfoRes.json();
                 profile = {
-                  email: info.email,
-                  name: info.name || info.email.split("@")[0],
+                  email: info.email || "",
+                  name: info.name || (info.email ? info.email.split("@")[0] : ""),
                   image: info.picture || "",
                 };
               }
             } catch (fetchErr) {
-              console.warn("Gagal mengambil userinfo langsung, menggunakan credential:", fetchErr);
+              console.warn("Gagal mengambil userinfo langsung:", fetchErr);
             }
           }
 
@@ -54,29 +64,34 @@ export default function GoogleAuthCallbackPage() {
 
           const data = await res.json();
           if (res.ok) {
-            setStatus("Berhasil masuk! Mengarahkan ke beranda...");
-            window.location.href = "/";
+            setStatus("Berhasil masuk! Mengarahkan ke katalog musik...");
+            const targetUrl = data.user?.role === "owner" ? "/admin" : "/catalog";
+            window.location.href = targetUrl;
           } else {
             setError(data.error || "Gagal verifikasi dengan server.");
           }
-        } else if (params.get("code")) {
+        } else if (code) {
           // 2. Authorization Code flow (code query param)
-          const code = params.get("code");
           setStatus("Menukarkan kode otentikasi Google...");
           const tokenRes = await fetch("/api/auth/google", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ code }),
+            body: JSON.stringify({
+              code,
+              redirect_uri: `${window.location.origin}/auth/callback`,
+            }),
           });
+
           const tokenData = await tokenRes.json();
           if (tokenRes.ok) {
-            setStatus("Berhasil masuk! Mengarahkan ke beranda...");
-            window.location.href = "/";
+            setStatus("Berhasil masuk! Mengarahkan ke katalog musik...");
+            const targetUrl = tokenData.user?.role === "owner" ? "/admin" : "/catalog";
+            window.location.href = targetUrl;
           } else {
             setError(tokenData.error || "Gagal menukarkan kode Google.");
           }
         } else {
-          setError("Tidak menemukan token otentikasi dari Google.");
+          setError("Tidak menemukan token atau kode otentikasi dari Google.");
         }
       } catch (err) {
         console.error(err);
@@ -100,7 +115,7 @@ export default function GoogleAuthCallbackPage() {
             <p className="text-xs text-gray-400 mb-6">{error}</p>
             <button
               onClick={() => (window.location.href = "/")}
-              className="px-6 py-2.5 bg-[#bb6a33] hover:bg-[#a55a29] text-white text-xs font-semibold rounded-full transition-colors"
+              className="px-6 py-2.5 bg-[#bb6a33] hover:bg-[#a55a29] text-white text-xs font-semibold rounded-full transition-colors cursor-pointer"
             >
               Kembali ke Beranda
             </button>

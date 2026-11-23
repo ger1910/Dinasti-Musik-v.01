@@ -19,10 +19,14 @@ export async function POST(request: Request) {
 
     // 1. Handle Authorization Code flow (code exchange)
     if (body.code) {
-      const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
+      const clientId =
+        process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
       const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-      const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://websiteofdinastimusikk.vercel.app";
-      const redirectUri = `${siteUrl.replace(/\/$/, "")}/auth/callback`;
+      const siteUrl =
+        process.env.NEXT_PUBLIC_SITE_URL ||
+        "https://websiteofdinastimusikk.vercel.app";
+      const redirectUri =
+        body.redirect_uri || `${siteUrl.replace(/\/$/, "")}/auth/callback`;
 
       const params = new URLSearchParams({
         client_id: clientId || "",
@@ -38,6 +42,7 @@ export async function POST(request: Request) {
           headers: { "Content-Type": "application/x-www-form-urlencoded" },
           body: params.toString(),
         });
+
         if (tokenRes.ok) {
           const tokenInfo = await tokenRes.json();
           if (tokenInfo.id_token) {
@@ -51,9 +56,12 @@ export async function POST(request: Request) {
               image = info.picture || "";
             }
           } else if (tokenInfo.access_token) {
-            const userinfoRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
-              headers: { Authorization: `Bearer ${tokenInfo.access_token}` },
-            });
+            const userinfoRes = await fetch(
+              "https://www.googleapis.com/oauth2/v3/userinfo",
+              {
+                headers: { Authorization: `Bearer ${tokenInfo.access_token}` },
+              }
+            );
             if (userinfoRes.ok) {
               const info = await userinfoRes.json();
               email = info.email;
@@ -62,7 +70,7 @@ export async function POST(request: Request) {
             }
           }
         } else {
-          console.warn("[auth/google] Code exchange failed");
+          console.warn("[auth/google] Code exchange failed:", await tokenRes.text());
         }
       } catch (e) {
         console.error("[auth/google] Error during code exchange", e);
@@ -83,7 +91,9 @@ export async function POST(request: Request) {
             image = tokenInfo.picture || image;
           }
         } else {
-          console.warn("[auth/google] Token verification failed, falling back to body data if provided");
+          console.warn(
+            "[auth/google] Token verification failed, falling back to body data if provided"
+          );
         }
       } catch (tokenErr) {
         console.error("[auth/google] Gagal memverifikasi token Google:", tokenErr);

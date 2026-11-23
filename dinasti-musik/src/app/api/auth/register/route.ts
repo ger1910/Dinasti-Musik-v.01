@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { readDB, writeDB } from "@/lib/db";
 import { createSession } from "@/lib/auth";
 import { logAudit, createNotification } from "@/lib/audit";
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     db.users.push(newUser);
     writeDB(db);
 
-    await createSession(newUser.id, "customer");
+    await createSession(newUser.id, "customer", newUser.email, newUser.name);
 
     logAudit({ userId: newUser.id, userName: newUser.name, action: "REGISTER", entity: "USER", entityId: newUser.id });
     createNotification("system", "Pelanggan Baru", `${newUser.name} baru saja mendaftar.`, newUser.id);

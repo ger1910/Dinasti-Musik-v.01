@@ -1,4 +1,4 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { readDB } from "@/lib/db";
 import { createSession, AuthError } from "@/lib/auth";
 import { logAudit, createNotification } from "@/lib/audit";
@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: `Akun ini tidak memiliki hak akses sebagai ${role}.` }, { status: 403 });
     }
 
-    await createSession(user.id, user.role);
+    await createSession(user.id, user.role, user.email, user.name);
 
     logAudit({ userId: user.id, userName: user.name, action: "LOGIN_SUCCESS", entity: "AUTH", entityId: user.id });
 
