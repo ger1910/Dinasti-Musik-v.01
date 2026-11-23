@@ -10,7 +10,6 @@ export default function HomePage() {
   const { storeConfig, openAuthModal } = useApp();
 
   const handleExplore = () => {
-    // Scroll halus ke galeri detail instrumen resolusi tinggi
     const target = document.getElementById("galeri-detail");
     if (target) {
       target.scrollIntoView({ behavior: "smooth" });
@@ -23,14 +22,14 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#080F0F]">
+    <div className="flex flex-col min-h-screen bg-[#000000] text-[#F5F5F7] selection:bg-white selection:text-black">
       {/* 1. Hero Section */}
       <Hero onExplore={handleExplore} />
 
-      {/* 2. Galeri Foto Detail Instrumen Resolusi Tinggi (Pengganti 3D) */}
+      {/* 2. Galeri Detail Instrumen Resolusi Tinggi (Bento Grid 2 Kolom) */}
       <InstrumentDetailGallery />
 
-      {/* 3. Section "Tentang Toko" */}
+      {/* 3. Section "Tentang Dinasti Musik" & Showroom */}
       <StoreInfoSection config={storeConfig} onOpenAuth={openAuthModal} />
     </div>
   );

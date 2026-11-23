@@ -51,10 +51,10 @@ export function Navbar({
 
   const getLinkClass = (path: string) => {
     const active = isCurrent(path);
-    return `px-3.5 py-1.5 rounded-full text-[11px] font-medium transition-all flex items-center gap-1.5 ${
+    return `px-3.5 py-1.5 rounded-full text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
       active
-        ? "bg-[#bb6a33] text-white shadow-xs"
-        : "text-gray-600 dark:text-white/70 hover:text-black dark:hover:text-white"
+        ? "bg-white/15 text-[#F5F5F7]"
+        : "text-[#86868B] hover:text-[#F5F5F7]"
     }`;
   };
 
@@ -86,24 +86,21 @@ export function Navbar({
 
   return (
     <header className="sticky top-4 z-40 px-4 max-w-7xl mx-auto w-full transition-all">
-      <div className="bg-white/90 dark:bg-[#080F0F]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/10 shadow-[0_8px_30px_rgba(0,0,0,0.06)] dark:shadow-[0_8px_30px_rgb(0,0,0,0.25)] rounded-full px-5 py-3 flex items-center justify-between text-[#0D1317] dark:text-white transition-colors duration-200">
-        {/* Brand Logo */}
-        <Link href={brandHref} className="flex items-center gap-3 group text-left">
-          <div className="w-10 h-10 rounded-full bg-black/[0.04] dark:bg-white/10 border border-black/[0.05] dark:border-white/10 flex items-center justify-center text-[#bb6a33] transition-transform duration-300 group-hover:scale-105 shadow-xs">
-            <Music2 className="w-5 h-5" />
+      <div className="bg-[#161617]/85 backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-full px-5 py-2.5 flex items-center justify-between text-[#F5F5F7] transition-colors duration-200">
+        {/* Brand Logo - Pure Sans-Serif Minimalis */}
+        <Link href={brandHref} className="flex items-center gap-3 group text-left cursor-pointer">
+          <div className="w-8 h-8 rounded-full bg-white/10 border border-white/10 flex items-center justify-center text-[#F5F5F7] transition-transform duration-300 group-hover:scale-105">
+            <Music2 className="w-4 h-4" />
           </div>
           <div>
-            <span className="font-serif font-bold text-base tracking-wider uppercase block text-[#0D1317] dark:text-white leading-none">
+            <span className="font-sans font-bold text-sm tracking-[-0.02em] block text-[#F5F5F7] leading-tight">
               Dinasti Musik
-            </span>
-            <span className="text-[10px] text-[#bb6a33] dark:text-[#e9b999] tracking-[0.2em] uppercase font-semibold block mt-1">
-              Creative Store
             </span>
           </div>
         </Link>
 
         {/* Center Links (Desktop) */}
-        <nav className="hidden lg:flex items-center gap-1 bg-black/[0.04] dark:bg-white/5 px-2 py-1.5 rounded-full border border-black/[0.04] dark:border-white/10">
+        <nav className="hidden lg:flex items-center gap-1 bg-white/[0.04] px-2 py-1 rounded-full border border-white/[0.06]">
           <Link href="/" onClick={handleBerandaClick} className={getLinkClass("/")}>
             Beranda
           </Link>
@@ -113,9 +110,9 @@ export function Navbar({
             <button
               type="button"
               onClick={handleInfoTokoClick}
-              className="px-3.5 py-1.5 rounded-full text-[11px] font-medium text-gray-600 dark:text-white/70 hover:text-black dark:hover:text-white transition-all flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#86868B] hover:text-[#F5F5F7] transition-all flex items-center gap-1.5 cursor-pointer"
             >
-              <ShieldCheck className="w-3.5 h-3.5 text-[#bb6a33]" />
+              <ShieldCheck className="w-3.5 h-3.5" />
               <span>Info Toko</span>
             </button>
           )}
@@ -127,7 +124,7 @@ export function Navbar({
                 Katalog
               </Link>
               <Link href="/wishlist" className={getLinkClass("/wishlist")}>
-                <Heart className="w-3 h-3 text-[#bb6a33] dark:text-[#e9b999]" />
+                <Heart className="w-3 h-3 text-[#F5F5F7]" />
                 <span>Wishlist</span>
               </Link>
               <Link href="/dashboard" className={getLinkClass("/dashboard")}>
@@ -141,7 +138,7 @@ export function Navbar({
           {user && user.role === "owner" && (
             <>
               <Link href="/admin" className={getLinkClass("/admin")}>
-                <LayoutDashboard className="w-3.5 h-3.5 text-[#bb6a33] dark:text-[#e9b999]" />
+                <LayoutDashboard className="w-3.5 h-3.5 text-[#F5F5F7]" />
                 <span>Portal Admin</span>
               </Link>
               <Link href="/catalog" className={getLinkClass("/catalog")}>
@@ -157,28 +154,28 @@ export function Navbar({
           <button
             type="button"
             onClick={toggleTheme}
-            className="p-2.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-[#0D1317] dark:text-white transition active:scale-95 border border-black/[0.04] dark:border-white/10"
-            title={mounted && theme === "dark" ? "Ganti ke Tema Terang (Light)" : "Ganti ke Tema Gelap (Dark)"}
+            className="p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F5F5F7] transition active:scale-95 border border-white/[0.08] cursor-pointer"
+            title={mounted && theme === "dark" ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap"}
             aria-label="Toggle Theme"
           >
             {mounted && theme === "dark" ? (
-              <Sun className="w-4 h-4 text-amber-400" />
+              <Sun className="w-3.5 h-3.5 text-amber-300" />
             ) : (
-              <Moon className="w-4 h-4 text-gray-700" />
+              <Moon className="w-3.5 h-3.5 text-gray-300" />
             )}
           </button>
 
-          {/* Keranjang Belanja: HANYA dirender jika user adalah pelanggan */}
+          {/* Keranjang Belanja */}
           {user && user.role === "customer" && (
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative p-2.5 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-[#0D1317] dark:text-white transition active:scale-95 border border-black/[0.04] dark:border-white/10"
+              className="relative p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F5F5F7] transition active:scale-95 border border-white/[0.08] cursor-pointer"
               title="Keranjang Belanja"
             >
-              <ShoppingBag className="w-4 h-4" />
+              <ShoppingBag className="w-3.5 h-3.5" />
               {mounted && cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#bb6a33] text-white text-[10px] font-bold flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#bb6a33] text-white text-[9px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
@@ -187,22 +184,22 @@ export function Navbar({
 
           {/* User Auth Section */}
           {user ? (
-            <div className="flex items-center gap-2 bg-black/[0.04] dark:bg-white/10 pl-3 pr-1.5 py-1.5 rounded-full border border-black/[0.04] dark:border-white/10">
-              <span className="text-xs font-medium text-[#0D1317] dark:text-white/90 hidden sm:inline">
+            <div className="flex items-center gap-2 bg-white/[0.06] pl-3 pr-1.5 py-1 rounded-full border border-white/[0.08]">
+              <span className="text-xs font-medium text-[#F5F5F7] hidden sm:inline">
                 {user.role === "owner" ? "👑 " : ""}
                 {user.name.split(" ")[0]}
               </span>
               {user.role === "owner" ? (
                 <Link
                   href="/admin"
-                  className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#bb6a33] text-white uppercase tracking-wider hover:bg-[#A97E4F] transition"
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-[#bb6a33] text-white uppercase tracking-wider hover:bg-[#A97E4F] transition"
                 >
                   Admin
                 </Link>
               ) : (
                 <Link
                   href="/dashboard"
-                  className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-black/10 dark:bg-white/10 text-[#0D1317] dark:text-white hover:bg-[#bb6a33] hover:text-white transition"
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white/10 text-[#F5F5F7] hover:bg-white/20 transition"
                 >
                   Akun
                 </Link>
@@ -210,22 +207,20 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-gray-500 hover:text-red-500 transition"
+                className="p-1 rounded-full hover:bg-white/10 text-gray-400 hover:text-red-400 transition cursor-pointer"
                 title="Keluar"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3 h-3" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-2 pl-4 pr-2.5 py-2 rounded-full bg-[#bb6a33] hover:bg-[#A97E4F] text-white text-xs font-semibold transition active:scale-95 shadow-sm group"
+              className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#F5F5F7] hover:bg-white text-[#000000] text-xs font-semibold tracking-tight transition active:scale-95 shadow-sm cursor-pointer"
             >
               <span>Masuk</span>
-              <div className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center">
-                <UserIcon className="w-3 h-3 text-white" />
-              </div>
+              <UserIcon className="w-3 h-3" />
             </button>
           )}
 
@@ -233,33 +228,33 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-full bg-black/[0.04] hover:bg-black/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-[#0D1317] dark:text-white transition active:scale-95 border border-black/[0.04] dark:border-white/10"
+            className="lg:hidden p-2 rounded-full bg-white/[0.06] hover:bg-white/[0.12] text-[#F5F5F7] transition active:scale-95 border border-white/[0.08]"
             aria-label="Toggle Mobile Menu"
           >
-            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            {mobileMenuOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden mt-2 p-3 bg-white/95 dark:bg-[#080F0F]/95 backdrop-blur-xl border border-black/[0.08] dark:border-white/10 rounded-2xl shadow-xl flex flex-col gap-1 text-xs">
+        <div className="lg:hidden mt-2 p-3 bg-[#161617]/95 backdrop-blur-xl border border-white/[0.08] rounded-2xl shadow-xl flex flex-col gap-1 text-xs text-[#F5F5F7]">
           {!user && (
             <>
               <Link
                 href="/"
                 onClick={handleBerandaClick}
-                className={`px-4 py-2.5 rounded-xl font-medium ${isCurrent("/") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-white/5 transition"
               >
                 Beranda
               </Link>
               <button
                 type="button"
                 onClick={handleInfoTokoClick}
-                className="px-4 py-2.5 rounded-xl font-medium text-left text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5 flex items-center gap-2"
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-white/5 transition flex items-center justify-between"
               >
-                <ShieldCheck className="w-4 h-4 text-[#bb6a33]" />
                 <span>Info Toko</span>
+                <ShieldCheck className="w-3.5 h-3.5 text-[#86868B]" />
               </button>
             </>
           )}
@@ -269,25 +264,24 @@ export function Navbar({
               <Link
                 href="/catalog"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl font-medium ${isCurrent("/catalog") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl hover:bg-white/5 transition"
               >
                 Katalog Produk
               </Link>
               <Link
                 href="/wishlist"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl font-medium flex items-center gap-2 ${isCurrent("/wishlist") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl hover:bg-white/5 transition flex items-center justify-between"
               >
-                <Heart className="w-4 h-4 text-[#bb6a33]" />
                 <span>Wishlist</span>
+                <Heart className="w-3.5 h-3.5 text-[#F5F5F7]" />
               </Link>
               <Link
                 href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl font-medium flex items-center gap-2 ${isCurrent("/dashboard") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl hover:bg-white/5 transition"
               >
-                <UserIcon className="w-4 h-4 text-[#bb6a33]" />
-                <span>Akun Saya</span>
+                Akun Saya
               </Link>
             </>
           )}
@@ -297,15 +291,14 @@ export function Navbar({
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl font-medium flex items-center gap-2 ${isCurrent("/admin") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl hover:bg-white/5 transition font-semibold"
               >
-                <LayoutDashboard className="w-4 h-4 text-[#bb6a33]" />
-                <span>Portal Admin</span>
+                Portal Admin
               </Link>
               <Link
                 href="/catalog"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`px-4 py-2.5 rounded-xl font-medium ${isCurrent("/catalog") ? "bg-[#bb6a33] text-white" : "text-gray-700 dark:text-gray-300 hover:bg-black/5 dark:hover:bg-white/5"}`}
+                className="px-3.5 py-2 rounded-xl hover:bg-white/5 transition"
               >
                 Katalog Produk
               </Link>
@@ -316,3 +309,5 @@ export function Navbar({
     </header>
   );
 }
+
+export default Navbar;

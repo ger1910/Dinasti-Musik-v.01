@@ -1,50 +1,74 @@
 "use client";
+
 import React from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ChevronRight } from "lucide-react";
 
 interface HeroProps {
   onExplore: () => void;
 }
 
 export function Hero({ onExplore }: HeroProps) {
-  return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#080F0F]">
-      <div className="absolute inset-0 z-0">
-        <img
-          src="https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1600&auto=format&fit=crop&q=80"
-          alt="Music Studio"
-          className="w-full h-full object-cover opacity-30 mix-blend-luminosity"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#080F0F] via-transparent to-[#080F0F]/80"></div>
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#080F0F_100%)] opacity-80"></div>
-      </div>
-      <div className="relative z-10 text-center px-4 max-w-4xl mx-auto space-y-7">
-        <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md">
-          <span className="w-2 h-2 rounded-full bg-[#bb6a33] animate-pulse" />
-          <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#C59B6D] font-bold">
-            Dinasti Musik • Studio &amp; Stage Gear
-          </span>
-        </div>
+  const handleShowroomClick = () => {
+    const el = document.getElementById("tentang-toko");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
-        <h1 className="text-4xl sm:text-6xl md:text-7xl font-serif font-bold text-white tracking-tight leading-tight">
-          Gear Pilihan Musisi, <br className="hidden md:block" /> Siap{" "}
-          <span className="text-[#C59B6D] italic">Panggung &amp; Rekaman</span>
+  return (
+    <section className="relative min-h-[92vh] flex flex-col items-center justify-center overflow-hidden bg-[#000000] text-[#F5F5F7] pt-24 pb-20 md:pt-32 md:pb-28">
+      {/* Background Soft Lighting Wash */}
+      <div className="absolute inset-0 z-0 pointer-events-none">
+        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-[radial-gradient(ellipse_at_center,rgba(187,106,51,0.12)_0%,transparent_70%)] blur-3xl" />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-[#000000]/50 to-[#000000]" />
+      </div>
+
+      <div className="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center">
+        {/* Subtle Category Pill Tag */}
+        <span className="text-xs sm:text-sm font-semibold tracking-wide text-[#86868B] mb-4">
+          Dinasti Musik Showroom
+        </span>
+
+        {/* Apple-style H1: Tight Letter Spacing (-0.035em), Pure Sans-Serif */}
+        <h1 className="text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-bold text-[#F5F5F7] tracking-[-0.035em] leading-[1.05] max-w-4xl mx-auto">
+          Instrumen Pilihan Musisi.
         </h1>
 
-        <p className="text-gray-300 text-sm sm:text-base md:text-lg max-w-2xl mx-auto leading-relaxed">
-          Dari setup action senar, intonasi fret presisi, sampai karakter pickup—tiap instrumen di Dinasti Musik dikurasi langsung oleh telinga musisi. Langsung siap gas tanpa ribet setting ulang.
+        {/* Short & Punchy Subtitle: Max 2 lines */}
+        <p className="mt-4 sm:mt-6 text-base sm:text-xl md:text-2xl text-[#86868B] font-normal max-w-2xl mx-auto leading-relaxed tracking-[-0.015em]">
+          Dikalibrasi presisi dan siap panggung. Tanpa perlu disetel ulang.
         </p>
 
-        <div className="pt-2 flex flex-wrap items-center justify-center gap-4">
+        {/* Action Buttons: 2 Capsule Buttons (Solid & Outline) */}
+        <div className="mt-8 sm:mt-10 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
           <button
             onClick={onExplore}
-            className="inline-flex items-center gap-3 px-8 py-3.5 rounded-full bg-[#bb6a33] hover:bg-[#a55a29] text-white font-bold text-xs tracking-wider uppercase transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 active:scale-95"
+            className="px-7 py-3 rounded-full bg-[#F5F5F7] hover:bg-white text-[#000000] font-semibold text-sm tracking-tight transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1.5 cursor-pointer"
           >
-            <span>Jelajahi Koleksi Gear</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Jelajahi Koleksi</span>
+            <ChevronRight className="w-4 h-4" />
           </button>
+
+          <button
+            onClick={handleShowroomClick}
+            className="px-7 py-3 rounded-full bg-transparent hover:bg-white/10 text-[#F5F5F7] border border-white/25 font-semibold text-sm tracking-tight transition-all duration-200 active:scale-95 cursor-pointer"
+          >
+            Kunjungi Showroom
+          </button>
+        </div>
+
+        {/* Hero Visual Asset Showcase */}
+        <div className="mt-14 sm:mt-16 w-full max-w-4xl rounded-3xl overflow-hidden bg-[#161617] border border-white/[0.08] shadow-2xl group relative">
+          <img
+            src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1600&auto=format&fit=crop&q=80"
+            alt="Studio Grade Music Instruments"
+            className="w-full h-[320px] sm:h-[440px] md:h-[500px] object-cover object-center group-hover:scale-[1.02] transition-transform duration-700 ease-out opacity-90"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#161617] via-transparent to-transparent opacity-80 pointer-events-none" />
         </div>
       </div>
     </section>
   );
 }
+
+export default Hero;

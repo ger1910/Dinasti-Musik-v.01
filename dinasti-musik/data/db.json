@@ -483,6 +483,13 @@
       "role": "customer",
       "createdAt": "2026-10-27T13:30:56.781Z",
       "expiresAt": "2026-11-03T13:30:56.781Z"
+    },
+    {
+      "id": "ses_0c3891e1-985",
+      "userId": "USR-E6F96E4D",
+      "role": "customer",
+      "createdAt": "2026-11-23T13:50:43.238Z",
+      "expiresAt": "2026-11-30T13:50:43.238Z"
     }
   ],
   "notifications": [
@@ -595,6 +602,15 @@
     }
   ],
   "auditLogs": [
+    {
+      "id": "AUDIT-71F758EB",
+      "userId": "USR-E6F96E4D",
+      "userName": "Geraldo Geraldo zeyyad",
+      "action": "LOGIN_SUCCESS",
+      "entity": "AUTH",
+      "entityId": "USR-E6F96E4D",
+      "timestamp": "2026-11-23T13:50:43.247Z"
+    },
     {
       "id": "AUDIT-980D0184",
       "userId": "usr_82acb224",
