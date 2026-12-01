@@ -1,225 +1,219 @@
 "use client";
 
-import React, { useState } from "react";
-import { ChevronRight, ShieldCheck } from "lucide-react";
+import React from "react";
+import { ArrowUpRight } from "lucide-react";
 
-interface InstrumentDetail {
+interface StudioCard {
   id: string;
-  category: "Gitar & Bass" | "Keys & Synth" | "Drum & Studio" | "Audio & Studio";
+  series: string;
   title: string;
-  subtitle: string;
   desc: string;
   image: string;
-  specs: { label: string; value: string }[];
+  fallback: string;
 }
 
-const DETAILS_DATA: InstrumentDetail[] = [
+const STUDIO_CARDS: StudioCard[] = [
   {
-    id: "wood-grain",
-    category: "Gitar & Bass",
-    title: "Serat Tonewood & Fret Leveling",
-    subtitle: "Selected Alder & Indian Rosewood",
-    desc: "Finishing tipis satin lacquer menjaga resonansi kayu tetap murni. Fret dressing presisi untuk kenyamanan bermain solo berjam-jam.",
-    image: "https://images.unsplash.com/photo-1550985616-10810253b84d?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Profil Neck", value: "Modern C Shape (9.5\" Radius)" },
-      { label: "Action Senar", value: "Low Action (1.5mm - 1.8mm)" },
-      { label: "Material Nut", value: "Natural Bone 42mm" },
-    ],
+    id: "card-1",
+    series: "SERI REKAMAN",
+    title: "Vinyl & Headphone Monitoring",
+    desc: "Akurasi frekuensi netral untuk mixing, mastering, dan sesi dengar analog.",
+    image: "https://i.pinimg.com/736x/18/50/23/18502312f69049a03d08b92f0ed5196e.jpg",
+    fallback: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=800&auto=format&fit=crop&q=80",
   },
   {
-    id: "electronics",
-    category: "Gitar & Bass",
-    title: "Pickup Hand-Wound & Shielding",
-    subtitle: "Alnico V Voicing & Low Noise Floor",
-    desc: "Artikulasi nada transparan dengan dynamic range luas. Rongga elektronik berpelindung conductive tape untuk meredam dengung frekuensi tinggi.",
-    image: "https://images.unsplash.com/photo-1516924962500-2b4b3b99ea02?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Konfigurasi Magnet", value: "Alnico V Hand-Wound" },
-      { label: "Potensiometer", value: "CTS 250k / 500k Smooth Sweep" },
-      { label: "Noise Rejection", value: "Full Conductive Shielding" },
-    ],
+    id: "card-2",
+    series: "SERI AKUSTIK",
+    title: "Grand Piano & Studio Keys",
+    desc: "Respon tuts Graded Hammer Action dengan dinamika natural seperti piano konser.",
+    image: "https://i.pinimg.com/236x/17/c0/3c/17c03c9f62703bb3aad1b5c9d0cc3e0b.jpg",
+    fallback: "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=800&auto=format&fit=crop&q=80",
   },
   {
-    id: "hardware",
-    category: "Gitar & Bass",
-    title: "Tremolo Steel Block & Tuners",
-    subtitle: "Kestabilan Pitch & Sustain Maksimal",
-    desc: "Tuning machine berasio 18:1 anti-slip untuk kestabilan nada saat bending ekstrem. Blok baja padat menyalurkan getaran senar secara optimal.",
-    image: "https://images.unsplash.com/photo-1564186763535-ebb21ef5277f?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Rasio Tuning Pegs", value: "18:1 Sealed Die-Cast" },
-      { label: "Material Bridge", value: "Cold Rolled Solid Steel" },
-      { label: "Kalibrasi Intonasi", value: "Micro-Tuned per Senar" },
-    ],
-  },
-  {
-    id: "keys-feel",
-    category: "Keys & Synth",
-    title: "Keybed Graded Hammer Action",
-    subtitle: "Sentuhan Akustik Otentik Grand Piano",
-    desc: "Bobot tuts bawah bergradasi ke oktaf atas persis piano akustik konser. Tri-sensor mendeteksi dinamika pianissimo hingga fortissimo secara instan.",
-    image: "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Mekanisme Tuts", value: "Graded Hammer Action II" },
-      { label: "Sensitivitas", value: "Tri-Sensor Dynamic Velocity" },
-      { label: "Tekstur Permukaan", value: "Ivory & Ebony Touch Feel" },
-    ],
-  },
-  {
-    id: "drum-studio",
-    category: "Drum & Studio",
-    title: "Birch Shell Acoustic Drums",
-    subtitle: "Punch Kick Rapat & Resonansi Terkontrol",
-    desc: "Kayu birch pilihan 6-ply dengan bearing edge 45 derajat. Menghasilkan respon attack yang tegas, fokus, dan bebas frekuensi liar.",
-    image: "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Konstruksi Shell", value: "6-Ply 100% Selected Birch" },
-      { label: "Hoop", value: "2.3mm Triple-Flanged Steel" },
-      { label: "Bearing Edge", value: "Precision 45° Hand-Cut" },
-    ],
-  },
-  {
-    id: "audio-studio",
-    category: "Audio & Studio",
-    title: "Studio Interface & DSP Engine",
-    subtitle: "Konversi 24-bit/192kHz Resolusi Tinggi",
-    desc: "Preamp transparan dengan dynamic range ultra-lebar untuk merekam vokal dan instrumen tanpa distorsi suara.",
-    image: "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&auto=format&fit=crop&q=80",
-    specs: [
-      { label: "Resolusi Audio", value: "24-bit / 192 kHz Pristine" },
-      { label: "Dynamic Range", value: "127 dB Ultra-Low Noise" },
-      { label: "Konektivitas", value: "Thunderbolt & High-Speed USB" },
-    ],
+    id: "card-3",
+    series: "SERI SHOWROOM",
+    title: "Koleksi Lengkap Instrumen",
+    desc: "Gitar, bass, ampli, dan mikrofon siap uji langsung di ruang akustik Bandung.",
+    image: "https://i.pinimg.com/236x/cd/27/1a/cd271a59d84157d679713dfc454cd600.jpg",
+    fallback: "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&auto=format&fit=crop&q=80",
   },
 ];
 
-export function InstrumentDetailGallery() {
-  const [activeItem, setActiveItem] = useState<InstrumentDetail>(DETAILS_DATA[0]);
-
-  // Fallback image in case of broken link
-  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement, Event>) => {
-    e.currentTarget.src =
-      "https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1200&auto=format&fit=crop&q=80";
+export function InstrumentDetailGallery({ onOpenAuth }: { onOpenAuth?: () => void }) {
+  const scrollToStore = () => {
+    const el = document.getElementById("tentang-toko");
+    if (el) el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
     <section
       id="galeri-detail"
-      className="py-24 sm:py-32 px-4 sm:px-6 max-w-7xl mx-auto w-full bg-[#000000] text-[#F5F5F7]"
-      aria-label="Detail Instrumen Pilihan"
+      className="py-20 px-4 sm:px-6 bg-[#000000] text-[#E6E6E6] border-t border-white/[0.06]"
+      aria-label="Spotlight & Studio Showcase"
     >
-      {/* Section Header: Sans-Serif Minimalis ala Apple */}
-      <div className="max-w-3xl mb-16 sm:mb-20">
-        <span className="text-xs sm:text-sm font-semibold tracking-wide text-[#86868B] uppercase block mb-3">
-          Rekayasa &amp; Detail Material
-        </span>
-        <h2 className="text-3xl sm:text-5xl md:text-6xl font-bold text-[#F5F5F7] tracking-[-0.035em] leading-[1.08]">
-          Detail Instrumen Resolusi Tinggi.
-        </h2>
-        <p className="text-base sm:text-lg text-[#86868B] mt-4 font-normal leading-relaxed">
-          Setiap detail dipersiapkan langsung di workshop kami untuk performa panggung maksimal.
-        </p>
-      </div>
-
-      {/* Featured Detail Stage: Tanpa Teks Menumpuk di Atas Foto */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center bg-[#161617] rounded-3xl p-6 sm:p-10 mb-16 border border-white/[0.05]">
-        {/* Left: Foto Bersih, Tajam & Utuh Tanpa Badge Menumpuk */}
-        <div className="lg:col-span-7 rounded-2xl overflow-hidden bg-[#0A0A0A] aspect-[16/10] relative group">
-          <img
-            src={activeItem.image}
-            alt={activeItem.title}
-            onError={handleImageError}
-            className="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700 ease-out"
-          />
-        </div>
-
-        {/* Right: Spesifikasi dengan Garis Pemisah Tipis 1px */}
-        <div className="lg:col-span-5 flex flex-col justify-between py-2">
-          <div>
-            <span className="text-xs font-semibold tracking-wider text-[#86868B] uppercase block mb-2">
-              {activeItem.category}
+      <div className="max-w-[1160px] mx-auto space-y-24">
+        {/* 1. Second Spotlight Card (Framer Auris-50 Style) */}
+        <div className="rounded-[24px] bg-[#101216] border border-white/[0.08] p-8 sm:p-12 lg:p-14 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center shadow-2xl overflow-hidden">
+          <div className="lg:col-span-6 space-y-6">
+            <span className="inline-block text-[11px] font-bold uppercase tracking-[4px] text-[#B41337]">
+              STUDIO EDITION
             </span>
-            <h3 className="text-2xl sm:text-3xl font-bold text-[#F5F5F7] tracking-tight leading-snug">
-              {activeItem.title}
-            </h3>
-            <p className="text-sm text-[#86868B] mt-2 mb-6 font-normal leading-relaxed">
-              {activeItem.desc}
+
+            <h2 className="text-4xl sm:text-5xl md:text-[56px] font-normal tracking-[0.04em] leading-[1.1] text-[#E6E6E6]">
+              Dinasti-50
+            </h2>
+
+            <p className="text-base sm:text-lg text-[#94979E] font-normal leading-[1.6] max-w-md">
+              Dengar Setiap Detail. Rasakan Setiap Ketukan. Dirancang untuk produser musik dan musisi panggung.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => (onOpenAuth ? onOpenAuth() : scrollToStore())}
+                className="h-12 px-6 rounded-[8px] bg-[#06C435] hover:bg-[#05ad2f] text-[#000000] text-sm font-bold tracking-wide transition active:scale-95 flex items-center gap-2 cursor-pointer"
+              >
+                <span>Belanja Sekarang</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+
+              <button
+                type="button"
+                onClick={scrollToStore}
+                className="h-12 px-6 rounded-[8px] bg-transparent hover:bg-white/5 text-[#E6E6E6] border-2 border-white/25 text-sm font-medium tracking-wide transition active:scale-95 cursor-pointer"
+              >
+                Pelajari Detail
+              </button>
+            </div>
+
+            <p className="text-xs sm:text-sm font-medium text-[#94979E] pt-1">
+              Dipercaya 1.000+ Musisi &amp; Produser Studio Indonesia
             </p>
           </div>
 
-          {/* Specs List with Subtle 1px Divider Lines */}
-          <div className="space-y-0 border-t border-white/10 pt-1">
-            {activeItem.specs.map((spec, idx) => (
+          <div className="lg:col-span-6">
+            <div className="rounded-[18px] overflow-hidden bg-black aspect-[4/3] border border-white/10 group">
+              <img
+                src="https://i.pinimg.com/736x/92/6f/7d/926f7d9883c362b6ea2afb70fad692cd.jpg"
+                alt="Dinasti-50 Studio Setup"
+                onError={(e) => {
+                  e.currentTarget.src =
+                    "https://images.unsplash.com/photo-1598488035139-bdbb2231ce04?w=1200&auto=format&fit=crop&q=80";
+                }}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* 2. Immersive Promo Banner (Framer 3D-Surround Promo Section) */}
+        <div className="rounded-[24px] bg-[#0B0D10] border border-white/[0.08] p-8 sm:p-12 text-center space-y-8">
+          <div className="max-w-2xl mx-auto space-y-3">
+            <span className="text-sm font-bold uppercase tracking-[4px] text-[#B41337] block">
+              IMMERSIVE
+            </span>
+            <h2 className="text-3xl sm:text-4xl font-normal tracking-[0.04em] text-[#E6E6E6]">
+              Jelajahi Pengalaman Audio &amp; Instrumen Studio
+            </h2>
+            <p className="text-base text-[#94979E] font-normal leading-[1.7]">
+              Dapatkan nilai tambah eksklusif di setiap pembelian instrumen musik di Bandung Showroom maupun pemesanan online.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5 max-w-3xl mx-auto">
+            <div className="p-6 rounded-[16px] bg-black/70 border border-white/10 text-left space-y-2">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#06C435]/15 text-[#06C435] text-xs font-bold tracking-wider uppercase">
+                GRATIS SETUP
+              </span>
+              <h3 className="text-xl font-semibold text-[#E6E6E6]">
+                Kalibrasi Luthier &amp; Intonasi
+              </h3>
+              <p className="text-sm text-[#94979E]">
+                Penyetelan action senar, neck relief, dan cek kelistrikan gratis senilai Rp 350.000.
+              </p>
+            </div>
+
+            <div className="p-6 rounded-[16px] bg-black/70 border border-white/10 text-left space-y-2">
+              <span className="inline-block px-3 py-1 rounded-full bg-[#B41337]/15 text-[#B41337] text-xs font-bold tracking-wider uppercase">
+                PROTEKSI PENUH
+              </span>
+              <h3 className="text-xl font-semibold text-[#E6E6E6]">
+                Packing Kayu &amp; Asuransi
+              </h3>
+              <p className="text-sm text-[#94979E]">
+                Pengemasan peti kayu khusus alat musik yang aman dikirim ke seluruh kota di Indonesia.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="#sorotan-produk"
+              className="h-12 px-6 rounded-[8px] bg-[#06C435] hover:bg-[#05ad2f] text-[#000000] text-sm font-bold flex items-center gap-2 transition"
+            >
+              <span>Belanja Sekarang</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+            <button
+              type="button"
+              onClick={() => (onOpenAuth ? onOpenAuth() : scrollToStore())}
+              className="h-12 px-6 rounded-[8px] border-2 border-white/20 hover:border-white/50 text-[#E6E6E6] text-sm font-medium transition cursor-pointer"
+            >
+              Lihat Katalog
+            </button>
+          </div>
+        </div>
+
+        {/* 3. Studio Audio Quality (3-Card Showcase) */}
+        <div className="space-y-10">
+          <div className="space-y-2">
+            <h2 className="text-3xl sm:text-4xl font-normal tracking-[0.04em] text-[#E6E6E6]">
+              Temukan Kualitas Audio Studio
+            </h2>
+            <p className="text-base sm:text-lg text-[#94979E] font-normal leading-[1.7]">
+              Nikmati pilihan instrumen dan gear studio yang telah dikurasi dengan standar profesional.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {STUDIO_CARDS.map((card) => (
               <div
-                key={idx}
-                className="flex items-center justify-between py-3 border-b border-white/10 text-xs sm:text-sm"
+                key={card.id}
+                className="rounded-[16px] bg-[#0B0D10] border border-white/[0.08] hover:border-white/25 overflow-hidden flex flex-col justify-between group transition-all duration-300"
               >
-                <span className="text-[#86868B] font-normal">{spec.label}</span>
-                <span className="text-[#F5F5F7] font-medium tracking-tight">{spec.value}</span>
+                <div className="aspect-[4/3] overflow-hidden bg-black">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    onError={(e) => {
+                      e.currentTarget.src = card.fallback;
+                    }}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                  />
+                </div>
+
+                <div className="p-6 space-y-3 flex-1 flex flex-col justify-between">
+                  <div className="space-y-2">
+                    <span className="text-[11px] font-bold uppercase tracking-[3px] text-[#B41337] block">
+                      {card.series}
+                    </span>
+                    <h4 className="text-xl font-semibold text-[#E6E6E6]">{card.title}</h4>
+                    <p className="text-sm text-[#94979E] leading-relaxed">{card.desc}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => (onOpenAuth ? onOpenAuth() : scrollToStore())}
+                    className="pt-2 text-xs font-semibold uppercase tracking-[2px] text-[#E6E6E6] hover:text-[#06C435] flex items-center gap-1.5 transition cursor-pointer self-start"
+                  >
+                    <span>Pelajari Lebih</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
-
-          <div className="mt-6 flex items-center gap-2.5 text-xs text-[#86868B]">
-            <ShieldCheck className="w-4 h-4 text-[#F5F5F7] shrink-0" />
-            <span>Telah melalui kalibrasi teknisi luthier Dinasti Musik.</span>
-          </div>
         </div>
-      </div>
-
-      {/* Bento Grid 2 Kolom Simetris (Apple Style 2-Column Grid) */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {DETAILS_DATA.map((item) => {
-          const isSelected = activeItem.id === item.id;
-          return (
-            <div
-              key={item.id}
-              onClick={() => {
-                setActiveItem(item);
-                const el = document.getElementById("galeri-detail");
-                if (el) el.scrollIntoView({ behavior: "smooth" });
-              }}
-              className={`p-7 sm:p-9 rounded-3xl cursor-pointer transition-all duration-300 flex flex-col justify-between group border ${
-                isSelected
-                  ? "bg-[#1C1C1E] border-white/20 shadow-xl"
-                  : "bg-[#161617] border-white/[0.04] hover:bg-[#1A1A1B] hover:border-white/10"
-              }`}
-            >
-              {/* Header Kartu: Label, Judul, Subjudul Singkat */}
-              <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold tracking-wider text-[#86868B] uppercase block">
-                  {item.category}
-                </span>
-                <h4 className="text-xl sm:text-2xl font-bold text-[#F5F5F7] tracking-tight group-hover:text-white transition-colors">
-                  {item.title}
-                </h4>
-                <p className="text-xs sm:text-sm text-[#86868B] line-clamp-1 font-normal">
-                  {item.subtitle}
-                </p>
-              </div>
-
-              {/* Gambar Besar & Bersih di Bagian Bawah Kartu */}
-              <div className="mt-6 rounded-2xl overflow-hidden bg-[#0A0A0A] aspect-[16/10] relative">
-                <img
-                  src={item.image}
-                  alt={item.title}
-                  onError={handleImageError}
-                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ease-out"
-                />
-              </div>
-
-              {/* Footer Tombol Interaktif Tipis */}
-              <div className="mt-5 pt-4 border-t border-white/[0.06] flex items-center justify-between text-xs font-semibold">
-                <span className="text-[#86868B]">Pelajari Spesifikasi</span>
-                <span className="text-[#F5F5F7] flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                  <span>Buka</span>
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </span>
-              </div>
-            </div>
-          );
-        })}
       </div>
     </section>
   );
