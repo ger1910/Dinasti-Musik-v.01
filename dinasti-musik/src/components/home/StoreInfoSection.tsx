@@ -1,15 +1,17 @@
 "use client";
 
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   MapPin,
   Clock,
   Phone,
-  Mail,
   MessageCircle,
   ChevronDown,
   Music2,
-  CheckCircle2,
+  Wrench,
+  ShieldCheck,
+  Truck,
 } from "lucide-react";
 import { StoreConfig } from "@/types";
 import Link from "next/link";
@@ -21,309 +23,282 @@ interface StoreInfoSectionProps {
 
 const FAQS = [
   {
-    q: "Apa yang membuat instrumen di Dinasti Musik berbeda?",
-    a: "Setiap gitar, bass, keyboard, dan gear studio melewati inspeksi luthier serta penyetelan action senar dan intonasi mikro sebelum dikirim. Instrumen langsung siap pakai tanpa perlu disetel ulang.",
+    q: "Apakah setiap gitar dan instrumen sudah di-setup sebelum dikirim?",
+    a: "Ya. Teknisi luthier kami melakukan pemeriksaan neck relief, fret leveling, penyetelan action senar, serta intonasi mikro sebelum unit dikemas. Instrumen siap langsung dimainkan.",
   },
   {
-    q: "Apakah semua produk bergaransi resmi dan orisinal?",
-    a: "Ya, 100% produk kami berasal dari distributor resmi dengan nomor seri terverifikasi pabrikan dan perlindungan garansi penuh.",
+    q: "Apakah semua merek yang dijual bergaransi resmi?",
+    a: "Seluruh produk Fender, Gibson, Yamaha, Roland, Neumann, dan Nord yang kami jual merupakan unit orisinal dari distributor resmi dengan nomor seri terverifikasi.",
   },
   {
     q: "Bagaimana keamanan pengiriman ke luar kota Bandung?",
-    a: "Kami menggunakan peti kayu khusus alat musik, pelapisan bubble wrap tebal, dan asuransi pengiriman penuh ke seluruh Indonesia.",
+    a: "Untuk pengiriman luar kota, instrumen dikemas menggunakan peti kayu pelindung, peredam benturan berlapis, serta asuransi pengiriman penuh.",
   },
   {
-    q: "Bisakah mencoba instrumen langsung di showroom?",
-    a: "Tentu! Anda dapat mengunjungi Bandung Showroom kami yang dilengkapi ruang akustik kedap suara, multi-amp, dan pedalboard untuk mencoba langsung karakter suara.",
-  },
-  {
-    q: "Bagaimana cara berkonsultasi sebelum membeli?",
-    a: "Anda bisa langsung menekan tombol WhatsApp untuk berdiskusi mengenai karakter tone, profil neck, dan rekomendasi gear bersama tim musisi kami.",
+    q: "Bisakah mencoba instrumen langsung di Bandung Showroom?",
+    a: "Tentu. Anda dapat mengunjungi showroom kami di Bandung untuk mencoba karakter suara gitar, keyboard, maupun perangkat audio studio secara langsung.",
   },
 ];
 
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+
 export function StoreInfoSection({ config, onOpenAuth }: StoreInfoSectionProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
 
   const storeName = config?.name || "Dinasti Musik";
   const address = config?.address || "Jl. Pasir Rahayu IV, CC No. 22, Bandung";
   const hours = config?.openingHours || "Senin – Sabtu: 09.00 – 18.00 WIB";
   const whatsapp = config?.whatsapp || "628992221537";
-  const email = config?.email || "admin@dinastimusik.com";
-  const bio =
-    config?.bio ||
-    "Dedikasi menyajikan instrumen musik kualitas panggung dan rekaman, dikurasi langsung oleh telinga musisi.";
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
-    setNewsletterEmail("");
-  };
 
   return (
-    <div id="tentang-toko" className="bg-[#000000] text-[#E6E6E6] border-t border-white/[0.06] scroll-mt-16">
-      <section className="py-24 px-4 sm:px-6 max-w-[1160px] mx-auto space-y-24">
-        {/* 1. FAQ Accordion (Mirrors Auris "Welcome to Beyond FAQ!") */}
+    <div className="bg-[#F7F7F5] text-[#111111]">
+      {/* 5. Bandung Showroom & Layanan Setup */}
+      <section
+        id="showroom"
+        className="py-20 px-4 sm:px-6 border-t border-[#E2E2DD] scroll-mt-20"
+      >
+        <div className="max-w-[1160px] mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, ease: EASE_OUT }}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
+            {/* Left Column: Showroom Info & Free Setup Details */}
+            <div className="lg:col-span-5 p-8 sm:p-10 rounded-[24px] bg-white border border-[#E2E2DD] flex flex-col justify-between space-y-8">
+              <div className="space-y-6">
+                <div className="space-y-2">
+                  <span className="text-xs font-medium text-[#666662] block">
+                    Showroom &amp; Workshop Bandung
+                  </span>
+                  <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#111111]">
+                    Bandung Showroom &amp; Layanan Setup
+                  </h2>
+                  <p className="text-sm text-[#666662] leading-relaxed">
+                    Kunjungi ruang uji akustik kami atau konsultasikan kebutuhan instrumen dan setup panggung bersama tim teknisi kami.
+                  </p>
+                </div>
+
+                {/* Showroom Details */}
+                <div className="space-y-3.5 text-sm text-[#666662]">
+                  <div className="flex items-start gap-3">
+                    <MapPin className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block text-[#111111] font-medium">Alamat</strong>
+                      <span>{address}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Clock className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block text-[#111111] font-medium">Jam Operasional</strong>
+                      <span>{hours}</span>
+                    </div>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Phone className="w-4 h-4 text-[#111111] shrink-0 mt-0.5" />
+                    <div>
+                      <strong className="block text-[#111111] font-medium">WhatsApp</strong>
+                      <span>+{whatsapp}</span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Concise Store Guarantees */}
+                <div className="pt-4 border-t border-[#E2E2DD] space-y-2.5 text-xs text-[#666662]">
+                  <div className="flex items-center gap-2.5">
+                    <Wrench className="w-4 h-4 text-[#111111] shrink-0" />
+                    <span>Free Setup &amp; Intonasi Luthier di setiap pembelian</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <ShieldCheck className="w-4 h-4 text-[#111111] shrink-0" />
+                    <span>100% produk orisinal bergaransi distributor resmi</span>
+                  </div>
+                  <div className="flex items-center gap-2.5">
+                    <Truck className="w-4 h-4 text-[#111111] shrink-0" />
+                    <span>Packing peti kayu &amp; asuransi pengiriman nasional</span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5 pt-2">
+                <motion.a
+                  whileTap={{ scale: 0.97 }}
+                  href={`https://wa.me/${whatsapp}?text=Halo%20Dinasti%20Musik,%20saya%20ingin%20berkonsultasi%20mengenai%20instrumen.`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full h-11 rounded-full bg-[#111111] hover:bg-[#2A2A28] text-white font-medium text-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Chat WhatsApp Showroom</span>
+                </motion.a>
+
+                {onOpenAuth && (
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
+                    type="button"
+                    onClick={onOpenAuth}
+                    className="w-full h-11 rounded-full bg-[#F7F7F5] hover:bg-[#ECECE8] border border-[#E2E2DD] text-[#111111] text-xs font-medium transition-colors cursor-pointer"
+                  >
+                    Masuk ke Akun Pelanggan
+                  </motion.button>
+                )}
+              </div>
+            </div>
+
+            {/* Right Column: Clean Showroom Photography */}
+            <div className="lg:col-span-7 rounded-[24px] bg-[#ECECE8] border border-[#E2E2DD] overflow-hidden relative min-h-[360px] flex flex-col justify-end p-8 sm:p-10 group">
+              <img
+                src="https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=1400&auto=format&fit=crop&q=80"
+                alt="Ruang uji akustik dan koleksi gitar Dinasti Musik Bandung"
+                className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#111111]/80 via-[#111111]/25 to-transparent" />
+
+              <div className="relative z-10 max-w-md space-y-2 text-white">
+                <span className="text-xs font-medium text-white/80 block">
+                  Acoustic Testing Room
+                </span>
+                <h3 className="text-xl sm:text-2xl font-semibold tracking-tight">
+                  Coba Langsung Karakter Suara Sebelum Membeli
+                </h3>
+                <p className="text-xs sm:text-sm text-white/80 leading-relaxed">
+                  Tersedia ruang dengar kedap suara lengkap dengan amplifier tabung dan monitor studio.
+                </p>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 6. Clean Smooth FAQ Accordion */}
+      <section id="faq" className="py-20 px-4 sm:px-6 border-t border-[#E2E2DD]">
         <div className="max-w-3xl mx-auto space-y-10">
-          <div className="text-center space-y-3">
-            <span className="text-sm font-bold uppercase tracking-[4px] text-[#B41337] block">
-              FAQ
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.65, ease: EASE_OUT }}
+            className="text-center space-y-2"
+          >
+            <span className="text-xs font-medium text-[#666662] block">
+              Informasi Pelanggan
             </span>
-            <h2 className="text-3xl sm:text-4xl font-normal tracking-[0.04em] text-[#E6E6E6]">
+            <h2 className="text-2xl sm:text-3xl font-semibold tracking-[-0.025em] text-[#111111]">
               Pertanyaan yang Sering Diajukan
             </h2>
-            <h3 className="text-base sm:text-lg font-medium text-[#94979E]">
-              Semua yang Perlu Anda Ketahui Tentang {storeName}
-            </h3>
-          </div>
+          </motion.div>
 
           <div className="space-y-3">
             {FAQS.map((item, idx) => {
               const isOpen = openFaq === idx;
               return (
-                <div
+                <motion.div
                   key={idx}
-                  className="rounded-[12px] bg-[#0B0D10] border border-white/[0.08] overflow-hidden"
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{ duration: 0.5, delay: idx * 0.06, ease: EASE_OUT }}
+                  className="rounded-[16px] bg-white border border-[#E2E2DD] overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
-                    className="w-full px-6 py-4 flex items-center justify-between text-left gap-4 hover:bg-white/[0.02] transition cursor-pointer"
+                    className="w-full px-6 py-4 flex items-center justify-between text-left gap-4 hover:bg-[#F7F7F5]/60 transition-colors cursor-pointer"
                   >
-                    <span className="text-sm sm:text-base font-medium text-[#E6E6E6]">
+                    <span className="text-sm sm:text-base font-medium text-[#111111]">
                       {item.q}
                     </span>
                     <ChevronDown
-                      className={`w-4 h-4 text-[#94979E] shrink-0 transition-transform duration-200 ${
-                        isOpen ? "rotate-180 text-[#06C435]" : ""
+                      className={`w-4 h-4 text-[#666662] shrink-0 transition-transform duration-300 ${
+                        isOpen ? "rotate-180 text-[#111111]" : ""
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <div className="px-6 pb-5 text-sm text-[#94979E] leading-relaxed border-t border-white/[0.05] pt-3">
-                      {item.a}
-                    </div>
-                  )}
-                </div>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        key="content"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.35, ease: EASE_OUT }}
+                        className="overflow-hidden"
+                      >
+                        <div className="px-6 pb-5 pt-2 text-sm text-[#666662] leading-relaxed border-t border-[#E2E2DD]/70">
+                          {item.a}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.div>
               );
             })}
           </div>
         </div>
-
-        {/* 2. Bandung Showroom & Testing Room */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div className="lg:col-span-5 p-8 rounded-[20px] bg-[#0B0D10] border border-white/[0.08] flex flex-col justify-between space-y-8">
-            <div className="space-y-6">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-[3px] text-[#B41337] block mb-2">
-                  KUNJUNGI KAMI
-                </span>
-                <h3 className="text-2xl sm:text-3xl font-normal tracking-[0.03em] text-[#E6E6E6]">
-                  Bandung Showroom
-                </h3>
-                <p className="text-sm text-[#94979E] mt-2 leading-relaxed">{bio}</p>
-              </div>
-
-              <div className="space-y-3.5 text-sm text-[#94979E]">
-                <div className="flex items-start gap-3">
-                  <MapPin className="w-4 h-4 text-[#06C435] shrink-0 mt-1" />
-                  <div>
-                    <strong className="block text-[#E6E6E6] font-medium">Alamat</strong>
-                    <span>{address}</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Clock className="w-4 h-4 text-[#06C435] shrink-0 mt-1" />
-                  <div>
-                    <strong className="block text-[#E6E6E6] font-medium">Jam Operasional</strong>
-                    <span>{hours}</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Phone className="w-4 h-4 text-[#06C435] shrink-0 mt-1" />
-                  <div>
-                    <strong className="block text-[#E6E6E6] font-medium">WhatsApp Konsultasi</strong>
-                    <span>+{whatsapp}</span>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <Mail className="w-4 h-4 text-[#06C435] shrink-0 mt-1" />
-                  <div>
-                    <strong className="block text-[#E6E6E6] font-medium">Email Resmi</strong>
-                    <span>{email}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-3 pt-4 border-t border-white/[0.08]">
-              <a
-                href={`https://wa.me/${whatsapp}?text=Halo%20Dinasti%20Musik,%20saya%20tertarik%20dengan%20koleksi%20instrumen%20Anda.`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full h-12 rounded-[8px] bg-[#06C435] hover:bg-[#05ad2f] text-[#000000] font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2 cursor-pointer"
-              >
-                <MessageCircle className="w-4 h-4" />
-                <span>Hubungi via WhatsApp</span>
-              </a>
-
-              {onOpenAuth && (
-                <button
-                  type="button"
-                  onClick={onOpenAuth}
-                  className="w-full h-11 rounded-[8px] border border-white/20 hover:bg-white/5 text-[#E6E6E6] text-xs font-semibold tracking-wide transition cursor-pointer"
-                >
-                  Masuk ke Akun Pelanggan
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div className="lg:col-span-7 rounded-[20px] bg-[#0B0D10] border border-white/[0.08] overflow-hidden relative min-h-[380px] flex flex-col justify-between p-8 sm:p-10">
-            <img
-              src="https://i.pinimg.com/236x/ac/dc/7f/acdc7fc09be8ac5d6059ee0e6bbdf95f.jpg"
-              alt="Showroom Dinasti Musik"
-              onError={(e) => {
-                e.currentTarget.src =
-                  "https://images.unsplash.com/photo-1514320291840-2e0a9bf2a9ae?w=1600&auto=format&fit=crop&q=80";
-              }}
-              className="absolute inset-0 w-full h-full object-cover opacity-35"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#000000] via-[#000000]/65 to-transparent" />
-
-            <div className="relative z-10 space-y-3 max-w-lg">
-              <span className="text-xs font-bold uppercase tracking-[3px] text-[#06C435] block">
-                SHOWROOM &amp; TESTING ROOM
-              </span>
-              <h4 className="text-2xl sm:text-3xl font-normal tracking-[0.03em] text-[#E6E6E6]">
-                Coba Langsung Instrumen Impian Anda
-              </h4>
-              <p className="text-sm text-[#94979E] leading-relaxed">
-                Ruang kedap suara standar studio dengan ampli dan pedalboard rig untuk menguji karakter frekuensi sebelum membawa pulang instrumen pilihan Anda.
-              </p>
-            </div>
-
-            <div className="relative z-10 pt-8 flex flex-wrap gap-2.5 text-xs font-medium">
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-[8px] bg-black/75 backdrop-blur-md border border-white/10 text-[#E6E6E6]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#06C435]" />
-                <span>Soundproof Testing Room</span>
-              </div>
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-[8px] bg-black/75 backdrop-blur-md border border-white/10 text-[#E6E6E6]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#06C435]" />
-                <span>Multi-Amp &amp; Pedal Setup</span>
-              </div>
-              <div className="flex items-center gap-2 px-3.5 py-2 rounded-[8px] bg-black/75 backdrop-blur-md border border-white/10 text-[#E6E6E6]">
-                <CheckCircle2 className="w-3.5 h-3.5 text-[#06C435]" />
-                <span>Luthier Inspection</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* 3. Newsletter CTA (Mirrors Auris "Get Notifications For Each Fresh Post") */}
-        <div className="rounded-[20px] bg-[#0B0D10] border border-white/[0.08] p-8 sm:p-12 text-center space-y-6">
-          <h2 className="text-2xl sm:text-3xl font-normal tracking-[0.04em] text-[#E6E6E6]">
-            Dapatkan Notifikasi Stok &amp; Rilisan Terbaru
-          </h2>
-          <p className="text-sm sm:text-base text-[#94979E] max-w-lg mx-auto">
-            Jadilah yang pertama tahu saat gitar custom, synth, atau perlengkapan studio langka tiba di Bandung Showroom.
-          </p>
-
-          {subscribed ? (
-            <div className="inline-flex items-center gap-2 px-5 py-3 rounded-[8px] bg-[#06C435]/15 border border-[#06C435]/30 text-[#06C435] text-sm font-medium">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>Terima kasih! Email Anda sudah terdaftar.</span>
-            </div>
-          ) : (
-            <form
-              onSubmit={handleSubscribe}
-              className="flex flex-col sm:flex-row items-center justify-center gap-3 max-w-md mx-auto"
-            >
-              <input
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="email@anda.com"
-                className="w-full h-12 px-5 rounded-[8px] bg-[#000000] border border-white/20 text-white placeholder-[#94979E] text-sm focus:outline-none focus:border-white/60 transition"
-              />
-              <button
-                type="submit"
-                className="w-full sm:w-36 h-12 rounded-[8px] bg-[#E6E6E6] hover:bg-white text-[#000000] font-semibold text-sm transition shrink-0 cursor-pointer"
-              >
-                Kirim
-              </button>
-            </form>
-          )}
-        </div>
       </section>
 
-      {/* 4. Framer-Style Minimalist Footer */}
-      <footer className="bg-[#000000] border-t border-white/10 py-16 px-6 md:px-10">
-        <div className="max-w-[1160px] mx-auto space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
-            <div className="md:col-span-5 space-y-4">
+      {/* Minimalist Footer */}
+      <footer className="bg-[#ECECE8] border-t border-[#E2E2DD] py-14 px-4 sm:px-6">
+        <div className="max-w-[1160px] mx-auto space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            <div className="md:col-span-5 space-y-3">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-[8px] bg-white/10 border border-white/15 flex items-center justify-center text-[#E6E6E6]">
+                <div className="w-8 h-8 rounded-full bg-[#111111] text-white flex items-center justify-center">
                   <Music2 className="w-4 h-4" />
                 </div>
-                <span className="font-bold text-lg tracking-[0.04em] text-[#E6E6E6]">
+                <span className="font-semibold text-base tracking-tight text-[#111111]">
                   {storeName}
                 </span>
               </div>
-              <p className="text-sm text-[#94979E] max-w-sm leading-relaxed">
-                Creative music store &amp; workshop kalibrasi instrumen profesional di Bandung sejak 2018.
+              <p className="text-xs sm:text-sm text-[#666662] max-w-sm leading-relaxed">
+                Toko alat musik orisinal dan workshop kalibrasi luthier di Bandung sejak 2018.
               </p>
             </div>
 
-            <div className="md:col-span-3 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-[2px] text-[#E6E6E6]">
-                Bagian
-              </h4>
-              <ul className="space-y-2 text-sm text-[#94979E]">
+            <div className="md:col-span-3 space-y-2.5">
+              <h4 className="text-xs font-semibold text-[#111111]">Navigasi</h4>
+              <ul className="space-y-2 text-xs sm:text-sm text-[#666662]">
                 <li>
-                  <a href="#sorotan-produk" className="hover:text-[#E6E6E6] transition">
-                    Produk
+                  <a href="#kategori" className="hover:text-[#111111] transition-colors">
+                    Kategori
                   </a>
                 </li>
                 <li>
-                  <a href="#pilihan-bulan-ini" className="hover:text-[#E6E6E6] transition">
-                    Pilihan Bulan Ini
+                  <a href="#produk" className="hover:text-[#111111] transition-colors">
+                    Sorotan Produk
                   </a>
                 </li>
                 <li>
-                  <a href="#galeri-detail" className="hover:text-[#E6E6E6] transition">
-                    Studio Quality
+                  <a href="#showroom" className="hover:text-[#111111] transition-colors">
+                    Showroom Bandung
                   </a>
                 </li>
                 <li>
-                  <a href="#tentang-toko" className="hover:text-[#E6E6E6] transition">
-                    Showroom
+                  <a href="#faq" className="hover:text-[#111111] transition-colors">
+                    FAQ
                   </a>
                 </li>
               </ul>
             </div>
 
-            <div className="md:col-span-4 space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-[2px] text-[#E6E6E6]">
-                Halaman
-              </h4>
-              <ul className="space-y-2 text-sm text-[#94979E]">
+            <div className="md:col-span-4 space-y-2.5">
+              <h4 className="text-xs font-semibold text-[#111111]">Akun &amp; Katalog</h4>
+              <ul className="space-y-2 text-xs sm:text-sm text-[#666662]">
                 <li>
-                  <Link href="/" className="hover:text-[#E6E6E6] transition">
-                    Beranda
+                  <Link href="/catalog" className="hover:text-[#111111] transition-colors">
+                    Katalog Lengkap
                   </Link>
                 </li>
                 <li>
-                  <Link href="/catalog" className="hover:text-[#E6E6E6] transition">
-                    Katalog Instrumen
+                  <Link href="/wishlist" className="hover:text-[#111111] transition-colors">
+                    Wishlist Saya
                   </Link>
                 </li>
                 <li>
-                  <Link href="/dashboard" className="hover:text-[#E6E6E6] transition">
+                  <Link href="/dashboard" className="hover:text-[#111111] transition-colors">
                     Dashboard Pelanggan
                   </Link>
                 </li>
@@ -331,9 +306,9 @@ export function StoreInfoSection({ config, onOpenAuth }: StoreInfoSectionProps) 
             </div>
           </div>
 
-          <div className="pt-8 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#94979E]">
+          <div className="pt-6 border-t border-[#E2E2DD] flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#666662]">
             <span>&copy; {new Date().getFullYear()} {storeName}. Seluruh hak cipta dilindungi.</span>
-            <span>Bandung, Indonesia • Jl. Pasir Rahayu IV, CC No. 22</span>
+            <span>{address}</span>
           </div>
         </div>
       </footer>

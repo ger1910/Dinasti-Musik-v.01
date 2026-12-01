@@ -1,5 +1,11 @@
 ﻿export function formatRupiah(number: number | string): string {
-  return 'Rp ' + Number(number || 0).toLocaleString('id-ID');
+  const num = typeof number === 'string'
+    ? Number(number.replace(/[^\d.-]/g, ''))
+    : Number(number);
+  const safeNum = Number.isFinite(num) ? Math.round(num) : 0;
+  return 'Rp ' + new Intl.NumberFormat('id-ID', {
+    maximumFractionDigits: 0,
+  }).format(safeNum);
 }
 
 export function formatDate(dateString: string | undefined): string {

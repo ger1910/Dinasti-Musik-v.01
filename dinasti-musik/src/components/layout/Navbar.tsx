@@ -4,17 +4,14 @@ import {
   ShoppingBag,
   User as UserIcon,
   LogOut,
-  ShieldCheck,
+  Search,
   Music2,
   Heart,
-  Sun,
-  Moon,
   Menu,
   X,
   LayoutDashboard,
 } from "lucide-react";
 import { User } from "@/types";
-import { useApp } from "@/components/layout/AppProvider";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -35,7 +32,6 @@ export function Navbar({
   onLogout,
   onOpenOwnerSheet,
 }: NavbarProps) {
-  const { theme, toggleTheme } = useApp();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
@@ -51,28 +47,22 @@ export function Navbar({
 
   const getLinkClass = (path: string) => {
     const active = isCurrent(path);
-    return `px-3.5 py-1.5 rounded-[8px] text-xs font-medium transition-all flex items-center gap-1.5 cursor-pointer ${
+    return `px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
       active
-        ? "bg-white/15 text-[#E6E6E6]"
-        : "text-[#94979E] hover:text-[#E6E6E6]"
+        ? "bg-[#111111] text-white"
+        : "text-[#666662] hover:text-[#111111]"
     }`;
   };
 
-  const brandHref = "/";
-
-  const handleInfoTokoClick = (e: React.MouseEvent) => {
-    if (!user && pathname === "/") {
-      e.preventDefault();
-      const el = document.getElementById("tentang-toko");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-      }
-      setMobileMenuOpen(false);
+  const scrollToSection = (id: string) => {
+    setMobileMenuOpen(false);
+    if (pathname !== "/") {
+      window.location.href = `/#${id}`;
       return;
     }
-    if (onOpenOwnerSheet) {
-      onOpenOwnerSheet();
-      setMobileMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
@@ -84,15 +74,26 @@ export function Navbar({
     }
   };
 
+  const handleInfoTokoClick = () => {
+    if (!user && pathname === "/") {
+      scrollToSection("showroom");
+      return;
+    }
+    if (onOpenOwnerSheet) {
+      onOpenOwnerSheet();
+      setMobileMenuOpen(false);
+    }
+  };
+
   return (
-    <header className="sticky top-4 z-40 px-4 max-w-[1160px] mx-auto w-full transition-all">
-      <div className="bg-black/75 backdrop-blur-[10px] border border-white/[0.07] shadow-[0_8px_32px_rgba(0,0,0,0.5)] rounded-[17px] px-4 sm:px-5 h-16 flex items-center justify-between text-[#E6E6E6] transition-colors duration-200">
+    <header className="sticky top-4 z-40 px-4 max-w-[1160px] mx-auto w-full">
+      <div className="backdrop-blur-md bg-white/80 border border-black/5 shadow-[0_4px_24px_rgba(17,17,17,0.06)] rounded-full px-4 sm:px-5 h-14 flex items-center justify-between text-[#111111]">
         {/* Brand Logo */}
-        <Link href={brandHref} className="flex items-center gap-2.5 group text-left cursor-pointer">
-          <div className="w-8 h-8 rounded-[8px] bg-white/10 border border-white/10 flex items-center justify-center text-[#E6E6E6] transition-transform duration-300 group-hover:scale-105">
+        <Link href="/" onClick={handleBerandaClick} className="flex items-center gap-2.5 group cursor-pointer">
+          <div className="w-8 h-8 rounded-full bg-[#111111] text-white flex items-center justify-center transition-transform duration-300 group-hover:scale-105">
             <Music2 className="w-4 h-4" />
           </div>
-          <span className="font-sans font-bold text-sm sm:text-base tracking-[0.04em] text-[#E6E6E6] leading-tight">
+          <span className="font-sans font-semibold text-sm tracking-tight text-[#111111]">
             Dinasti Musik
           </span>
         </Link>
@@ -103,40 +104,39 @@ export function Navbar({
             Beranda
           </Link>
 
-          {/* Kondisi 1: Belum Login */}
           {!user && (
             <>
-              <a
-                href="#sorotan-produk"
-                className="px-3.5 py-1.5 rounded-[8px] text-xs font-medium text-[#94979E] hover:text-[#E6E6E6] transition-all cursor-pointer"
+              <button
+                type="button"
+                onClick={() => scrollToSection("kategori")}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#666662] hover:text-[#111111] transition-colors cursor-pointer"
+              >
+                Kategori
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("produk")}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#666662] hover:text-[#111111] transition-colors cursor-pointer"
               >
                 Produk
-              </a>
-              <a
-                href="#pilihan-bulan-ini"
-                className="px-3.5 py-1.5 rounded-[8px] text-xs font-medium text-[#94979E] hover:text-[#E6E6E6] transition-all cursor-pointer"
-              >
-                Pilihan Bulan Ini
-              </a>
+              </button>
               <button
                 type="button"
                 onClick={handleInfoTokoClick}
-                className="px-3.5 py-1.5 rounded-[8px] text-xs font-medium text-[#94979E] hover:text-[#E6E6E6] transition-all flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[#666662] hover:text-[#111111] transition-colors cursor-pointer"
               >
-                <ShieldCheck className="w-3.5 h-3.5" />
-                <span>Showroom</span>
+                Showroom
               </button>
             </>
           )}
 
-          {/* Kondisi 2: Login Pelanggan */}
           {user && user.role === "customer" && (
             <>
               <Link href="/catalog" className={getLinkClass("/catalog")}>
                 Katalog
               </Link>
               <Link href="/wishlist" className={getLinkClass("/wishlist")}>
-                <Heart className="w-3 h-3 text-[#E6E6E6]" />
+                <Heart className="w-3 h-3" />
                 <span>Wishlist</span>
               </Link>
               <Link href="/dashboard" className={getLinkClass("/dashboard")}>
@@ -146,11 +146,10 @@ export function Navbar({
             </>
           )}
 
-          {/* Kondisi 3: Login Admin */}
           {user && user.role === "owner" && (
             <>
               <Link href="/admin" className={getLinkClass("/admin")}>
-                <LayoutDashboard className="w-3.5 h-3.5 text-[#E6E6E6]" />
+                <LayoutDashboard className="w-3.5 h-3.5" />
                 <span>Portal Admin</span>
               </Link>
               <Link href="/catalog" className={getLinkClass("/catalog")}>
@@ -162,19 +161,15 @@ export function Navbar({
 
         {/* Right Actions */}
         <div className="flex items-center gap-2">
-          {/* Quick Theme Switcher Button */}
+          {/* Quick Search Trigger */}
           <button
             type="button"
-            onClick={toggleTheme}
-            className="p-2 rounded-[8px] bg-white/[0.06] hover:bg-white/[0.12] text-[#E6E6E6] transition active:scale-95 border border-white/[0.08] cursor-pointer"
-            title={mounted && theme === "dark" ? "Ganti ke Tema Terang" : "Ganti ke Tema Gelap"}
-            aria-label="Toggle Theme"
+            onClick={() => (user ? (window.location.href = "/catalog") : scrollToSection("produk"))}
+            className="p-2 rounded-full hover:bg-black/5 text-[#666662] hover:text-[#111111] transition-colors cursor-pointer"
+            title="Cari Instrumen"
+            aria-label="Cari Instrumen"
           >
-            {mounted && theme === "dark" ? (
-              <Sun className="w-3.5 h-3.5 text-amber-300" />
-            ) : (
-              <Moon className="w-3.5 h-3.5 text-gray-300" />
-            )}
+            <Search className="w-4 h-4" />
           </button>
 
           {/* Keranjang Belanja */}
@@ -182,36 +177,36 @@ export function Navbar({
             <button
               type="button"
               onClick={onOpenCart}
-              className="relative p-2 rounded-[8px] bg-white/[0.06] hover:bg-white/[0.12] text-[#E6E6E6] transition active:scale-95 border border-white/[0.08] cursor-pointer"
+              className="relative p-2 rounded-full hover:bg-black/5 text-[#111111] transition-colors cursor-pointer"
               title="Keranjang Belanja"
+              aria-label="Keranjang Belanja"
             >
-              <ShoppingBag className="w-3.5 h-3.5" />
+              <ShoppingBag className="w-4 h-4" />
               {mounted && cartCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#06C435] text-black text-[9px] font-bold flex items-center justify-center">
+                <span className="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-[#111111] text-white text-[9px] font-bold flex items-center justify-center">
                   {cartCount}
                 </span>
               )}
             </button>
           )}
 
-          {/* User Auth Section */}
+          {/* User Auth Section (Preserved Google OAuth & Profile State) */}
           {user ? (
-            <div className="flex items-center gap-2 bg-white/[0.06] pl-3 pr-1.5 py-1 rounded-[8px] border border-white/[0.08]">
-              <span className="text-xs font-medium text-[#E6E6E6] hidden sm:inline">
-                {user.role === "owner" ? "👑 " : ""}
+            <div className="flex items-center gap-2 bg-[#ECECE8] pl-3 pr-1.5 py-1 rounded-full border border-[#E2E2DD]">
+              <span className="text-xs font-medium text-[#111111] hidden sm:inline">
                 {user.name.split(" ")[0]}
               </span>
               {user.role === "owner" ? (
                 <Link
                   href="/admin"
-                  className="px-2.5 py-0.5 rounded-[6px] text-[10px] font-bold bg-[#06C435] text-black uppercase tracking-wider hover:bg-[#05ad2f] transition"
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-[#111111] text-white hover:bg-[#333333] transition"
                 >
                   Admin
                 </Link>
               ) : (
                 <Link
                   href="/dashboard"
-                  className="px-2.5 py-0.5 rounded-[6px] text-[10px] font-bold bg-white/10 text-[#E6E6E6] hover:bg-white/20 transition"
+                  className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-white text-[#111111] border border-[#E2E2DD] hover:bg-[#111111] hover:text-white transition"
                 >
                   Akun
                 </Link>
@@ -219,20 +214,20 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onLogout}
-                className="p-1 rounded-[6px] hover:bg-white/10 text-gray-400 hover:text-red-400 transition cursor-pointer"
+                className="p-1 rounded-full hover:bg-black/5 text-[#666662] hover:text-red-600 transition cursor-pointer"
                 title="Keluar"
               >
-                <LogOut className="w-3 h-3" />
+                <LogOut className="w-3.5 h-3.5" />
               </button>
             </div>
           ) : (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-[8px] bg-[#E6E6E6] hover:bg-white text-[#000000] text-xs font-semibold tracking-tight transition active:scale-95 shadow-sm cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#111111] hover:bg-[#2A2A28] text-white text-xs font-medium transition-colors active:scale-[0.97] cursor-pointer"
             >
               <span>Masuk</span>
-              <UserIcon className="w-3 h-3" />
+              <UserIcon className="w-3.5 h-3.5" />
             </button>
           )}
 
@@ -240,47 +235,46 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 rounded-[8px] bg-white/[0.06] hover:bg-white/[0.12] text-[#E6E6E6] transition active:scale-95 border border-white/[0.08]"
+            className="lg:hidden p-2 rounded-full hover:bg-black/5 text-[#111111] transition-colors cursor-pointer"
             aria-label="Toggle Mobile Menu"
           >
-            {mobileMenuOpen ? <X className="w-3.5 h-3.5" /> : <Menu className="w-3.5 h-3.5" />}
+            {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className="lg:hidden mt-2 p-3 bg-black/95 backdrop-blur-xl border border-white/[0.08] rounded-[14px] shadow-xl flex flex-col gap-1 text-xs text-[#E6E6E6]">
+        <div className="lg:hidden mt-2 p-3 bg-white/95 backdrop-blur-md border border-black/5 rounded-2xl shadow-lg flex flex-col gap-1 text-xs text-[#111111]">
           {!user && (
             <>
               <Link
                 href="/"
                 onClick={handleBerandaClick}
-                className="px-3.5 py-2 rounded-[8px] text-left hover:bg-white/5 transition"
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-[#F7F7F5] transition"
               >
                 Beranda
               </Link>
-              <a
-                href="#sorotan-produk"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] text-left hover:bg-white/5 transition"
+              <button
+                type="button"
+                onClick={() => scrollToSection("kategori")}
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-[#F7F7F5] transition"
+              >
+                Kategori
+              </button>
+              <button
+                type="button"
+                onClick={() => scrollToSection("produk")}
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-[#F7F7F5] transition"
               >
                 Produk
-              </a>
-              <a
-                href="#pilihan-bulan-ini"
-                onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] text-left hover:bg-white/5 transition"
-              >
-                Pilihan Bulan Ini
-              </a>
+              </button>
               <button
                 type="button"
                 onClick={handleInfoTokoClick}
-                className="px-3.5 py-2 rounded-[8px] text-left hover:bg-white/5 transition flex items-center justify-between"
+                className="px-3.5 py-2 rounded-xl text-left hover:bg-[#F7F7F5] transition"
               >
-                <span>Showroom</span>
-                <ShieldCheck className="w-3.5 h-3.5 text-[#94979E]" />
+                Showroom
               </button>
             </>
           )}
@@ -290,22 +284,21 @@ export function Navbar({
               <Link
                 href="/catalog"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] hover:bg-white/5 transition"
+                className="px-3.5 py-2 rounded-xl hover:bg-[#F7F7F5] transition"
               >
                 Katalog Produk
               </Link>
               <Link
                 href="/wishlist"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] hover:bg-white/5 transition flex items-center justify-between"
+                className="px-3.5 py-2 rounded-xl hover:bg-[#F7F7F5] transition"
               >
-                <span>Wishlist</span>
-                <Heart className="w-3.5 h-3.5 text-[#E6E6E6]" />
+                Wishlist
               </Link>
               <Link
                 href="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] hover:bg-white/5 transition"
+                className="px-3.5 py-2 rounded-xl hover:bg-[#F7F7F5] transition"
               >
                 Akun Saya
               </Link>
@@ -317,14 +310,14 @@ export function Navbar({
               <Link
                 href="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] hover:bg-white/5 transition font-semibold"
+                className="px-3.5 py-2 rounded-xl hover:bg-[#F7F7F5] transition font-semibold"
               >
                 Portal Admin
               </Link>
               <Link
                 href="/catalog"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3.5 py-2 rounded-[8px] hover:bg-white/5 transition"
+                className="px-3.5 py-2 rounded-xl hover:bg-[#F7F7F5] transition"
               >
                 Katalog Produk
               </Link>

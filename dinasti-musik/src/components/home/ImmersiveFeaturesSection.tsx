@@ -1,7 +1,8 @@
 "use client";
 
 import React from "react";
-import { Sliders, ShieldCheck, Truck, Star, ArrowUpRight } from "lucide-react";
+import { motion } from "framer-motion";
+import { Plus, ArrowUpRight, Check } from "lucide-react";
 import { useApp } from "@/components/layout/AppProvider";
 import { formatRupiah } from "@/lib/utils";
 import Link from "next/link";
@@ -10,185 +11,141 @@ interface ImmersiveFeaturesSectionProps {
   onOpenAuth: () => void;
 }
 
-const FEATURES = [
-  {
-    icon: Sliders,
-    title: "Setup & Intonasi Presisi Tanpa Kompromi",
-    desc: "Setiap gitar dan instrumen disetel fret leveling, action senar, hingga intonasi mikro sebelum tiba di tangan Anda.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Kenyamanan & Tonewood Pilihan Terbaik",
-    desc: "Material kayu pilihan dengan proteksi kelistrikan anti-dengung, nyaman dimainkan berjam-jam di panggung maupun studio.",
-  },
-  {
-    icon: Truck,
-    title: "Garansi Resmi & Packing Kayu Aman",
-    desc: "Seluruh unit masuk dari distributor resmi bergaransi, dikirim menggunakan peti kayu pelindung dan asuransi penuh.",
-  },
-];
+const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export function ImmersiveFeaturesSection({ onOpenAuth }: ImmersiveFeaturesSectionProps) {
   const { products, user, addToCart } = useApp();
+  const [addedId, setAddedId] = React.useState<string | null>(null);
 
   const spotlightProducts = products.slice(0, 4);
 
-  const handleOrderClick = (productId: string) => {
+  const handleAddToCart = (productId: string) => {
     if (!user) {
       onOpenAuth();
       return;
     }
     addToCart(productId, 1);
-    window.location.href = "/catalog";
+    setAddedId(productId);
+    setTimeout(() => setAddedId(null), 1500);
   };
 
   return (
-    <section className="py-24 px-4 sm:px-6 bg-[#000000] text-[#E6E6E6] border-t border-white/[0.06]">
-      <div className="max-w-[1160px] mx-auto space-y-24">
-        {/* Part 1: IMMERSIVE 3-Column Feature Grid */}
-        <div className="space-y-14">
-          <div className="text-center max-w-[700px] mx-auto space-y-4">
-            <span className="text-sm sm:text-base font-bold uppercase tracking-[4px] text-[#B41337] block">
-              IMMERSIVE
+    <section
+      id="produk"
+      className="py-20 px-4 sm:px-6 bg-[#F7F7F5] text-[#111111] border-t border-[#E2E2DD] scroll-mt-20"
+    >
+      <div className="max-w-[1160px] mx-auto space-y-10">
+        {/* Section Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 28 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.65, ease: EASE_OUT }}
+          className="flex flex-col md:flex-row md:items-end justify-between gap-4"
+        >
+          <div className="space-y-2 max-w-xl">
+            <span className="text-xs font-medium text-[#666662] block">
+              Katalog Pilihan
             </span>
-            <h2 className="text-3xl sm:text-4xl font-normal tracking-[0.04em] leading-[1.3] text-[#E6E6E6]">
-              Rasakan Kualitas Suara Terbaik Bersama Dinasti Musik
+            <h2 className="text-2xl sm:text-4xl font-semibold tracking-[-0.025em] text-[#111111]">
+              Sorotan Produk
             </h2>
-            <p className="text-base sm:text-lg text-[#94979E] font-normal leading-[1.7]">
-              Dari ruang latihan hingga panggung konser, setiap instrumen kami kurasi agar menghadirkan artikulasi nada yang jernih dan nyaman dimainkan.
+            <p className="text-sm sm:text-base text-[#666662] leading-relaxed">
+              Unit instrumen dan perangkat studio orisinal yang siap kirim dari Bandung.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {FEATURES.map((f, i) => {
-              const Icon = f.icon;
-              return (
-                <div
-                  key={i}
-                  className="p-7 rounded-[16px] bg-[#0B0D10] border border-white/[0.08] space-y-4 hover:border-white/20 transition-colors"
-                >
-                  <div className="w-11 h-11 rounded-[10px] bg-white/[0.05] border border-white/10 flex items-center justify-center text-[#06C435]">
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <h3 className="text-xl font-medium text-[#E6E6E6] leading-[1.4]">
-                    {f.title}
-                  </h3>
-                  <p className="text-sm sm:text-base text-[#94979E] font-normal leading-[1.6]">
-                    {f.desc}
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-4">
+          {user ? (
+            <Link
+              href="/catalog"
+              className="text-xs font-medium text-[#111111] hover:text-[#666662] transition-colors flex items-center gap-1.5 self-start md:self-auto"
+            >
+              <span>Lihat Semua Katalog</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </Link>
+          ) : (
             <button
               type="button"
               onClick={onOpenAuth}
-              className="h-12 px-6 rounded-[8px] bg-[#052019] hover:bg-[#083328] text-[#E6E6E6] text-sm font-medium border border-white/10 transition cursor-pointer"
+              className="text-xs font-medium text-[#111111] hover:text-[#666662] transition-colors flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
             >
-              Mulai Jelajah Gratis
+              <span>Masuk untuk Lihat Semua</span>
+              <ArrowUpRight className="w-4 h-4" />
             </button>
-            <a
-              href="#sorotan-produk"
-              className="h-12 px-6 rounded-[8px] border-2 border-white/20 hover:border-white/50 text-[#E6E6E6] text-sm font-medium flex items-center transition cursor-pointer"
-            >
-              Lihat Produk
-            </a>
-          </div>
-        </div>
+          )}
+        </motion.div>
 
-        {/* Part 2: Products Spotlight (E-Commerce Grid linked to real DB products) */}
-        <div id="sorotan-produk" className="space-y-10 scroll-mt-24">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="text-sm font-bold uppercase tracking-[4px] text-[#B41337] block">
-                EXPERIENCE
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-normal tracking-[0.04em] text-[#E6E6E6]">
-                Sorotan Produk
-              </h2>
-              <p className="text-base sm:text-lg text-[#94979E] font-normal leading-[1.7]">
-                Jelajahi koleksi instrumen dan perlengkapan audio pilihan kami.
-              </p>
-            </div>
-
-            {user ? (
-              <Link
-                href="/catalog"
-                className="text-sm font-medium text-[#E6E6E6] hover:text-[#06C435] flex items-center gap-1.5 transition"
-              >
-                <span>Lihat Semua</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={onOpenAuth}
-                className="text-sm font-medium text-[#E6E6E6] hover:text-[#06C435] flex items-center gap-1.5 transition cursor-pointer self-start md:self-auto"
-              >
-                <span>Lihat Semua</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {spotlightProducts.map((product) => (
-              <div
+        {/* 4-Column Boutique Product Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {spotlightProducts.map((product, idx) => {
+            const isAdded = addedId === product.id;
+            return (
+              <motion.div
                 key={product.id}
-                className="rounded-[16px] bg-[#0B0D10] border border-white/[0.08] hover:border-white/20 p-4 flex flex-col justify-between space-y-4 transition-all duration-300 group"
+                initial={{ opacity: 0, y: 28 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.6, delay: idx * 0.08, ease: EASE_OUT }}
+                whileHover={{ y: -4 }}
+                className="group rounded-[20px] bg-white border border-[#E2E2DD] p-4 flex flex-col justify-between space-y-4 transition-shadow duration-300 hover:shadow-[0_12px_32px_rgba(17,17,17,0.06)]"
               >
-                <div className="space-y-3">
-                  {/* Top Badges */}
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1 text-[#E6E6E6] font-semibold">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                      {(product.rating ?? 5.0).toFixed(1)}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[#B41337]/15 text-[#B41337] font-bold text-[10px] uppercase tracking-wider">
-                      Original
-                    </span>
-                  </div>
-
+                <div className="space-y-3.5">
                   {/* Product Photo */}
-                  <div className="aspect-[4/3] rounded-[12px] overflow-hidden bg-black">
+                  <div className="aspect-[4/3] rounded-[14px] overflow-hidden bg-[#ECECE8]">
                     <img
                       src={product.image}
                       alt={product.name}
                       onError={(e) => {
                         e.currentTarget.src =
-                          "https://i.pinimg.com/736x/e3/a1/ff/e3a1ffbc1a6e3593f8b2d0b78329cc10.jpg";
+                          "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=800&auto=format&fit=crop&q=80";
                       }}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                      className="w-full h-full object-cover transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
                     />
                   </div>
 
+                  {/* Category Label + Title */}
                   <div className="space-y-1">
-                    <h4 className="text-base font-semibold text-[#E6E6E6] line-clamp-2 leading-snug">
+                    <span className="text-[11px] font-medium text-[#666662] block">
+                      {product.category}
+                    </span>
+                    <h3 className="text-sm sm:text-base font-semibold text-[#111111] line-clamp-2 leading-snug tracking-tight">
                       {product.name}
-                    </h4>
-                    <p className="text-xs text-[#94979E]">
-                      {product.category} • Siap kirim (Bandung)
-                    </p>
+                    </h3>
                   </div>
                 </div>
 
-                <div className="pt-3 border-t border-white/[0.06] space-y-3">
-                  <div className="text-lg font-bold text-[#E6E6E6]">
+                {/* Price + Tactile + Keranjang CTA */}
+                <div className="pt-3 border-t border-[#E2E2DD] space-y-3">
+                  <div className="text-base font-semibold text-[#111111] tracking-tight">
                     {formatRupiah(product.price)}
                   </div>
-                  <button
+
+                  <motion.button
+                    whileTap={{ scale: 0.97 }}
                     type="button"
-                    onClick={() => handleOrderClick(product.id)}
-                    className="w-full py-2.5 px-4 rounded-[8px] bg-[#06C435] hover:bg-[#05ad2f] text-[#000000] font-bold text-xs uppercase tracking-wider transition active:scale-95 shadow-[0_0_0_1px_rgba(0,85,255,0.12)] cursor-pointer"
+                    onClick={() => handleAddToCart(product.id)}
+                    className={`w-full h-10 rounded-full text-xs font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer ${
+                      isAdded
+                        ? "bg-[#ECECE8] text-[#111111] border border-[#E2E2DD]"
+                        : "bg-[#111111] hover:bg-[#2A2A28] text-white"
+                    }`}
                   >
-                    Pesan Sekarang
-                  </button>
+                    {isAdded ? (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Ditambahkan</span>
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Keranjang</span>
+                      </>
+                    )}
+                  </motion.button>
                 </div>
-              </div>
-            ))}
-          </div>
+              </motion.div>
+            );
+          })}
         </div>
       </div>
     </section>
