@@ -1,5 +1,6 @@
 "use client";
 import React, { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { X } from "lucide-react";
 import { Product } from "@/types";
 
@@ -79,8 +80,6 @@ export function ProductCrudModal({
     }
   }
 
-  if (!isOpen) return null;
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim() || !form.price) {
@@ -110,151 +109,168 @@ export function ProductCrudModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-in fade-in">
-      <div className="bg-[#181818] border border-[#292929] max-w-lg w-full p-6 sm:p-8 text-[#F3F0E8] shadow-2xl relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-        <button
-          onClick={onClose}
-          className="absolute right-4 top-4 p-2 bg-[#111111] hover:bg-[#222222] text-[#999999] hover:text-[#F3F0E8] border border-[#292929] transition-colors"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs"
         >
-          <X className="w-4 h-4" />
-        </button>
-
-        <h3 className="font-bold text-lg text-[#F3F0E8] mb-1">
-          {initialProduct ? "Edit Spesifikasi Instrumen" : "Tambah Instrumen Baru"}
-        </h3>
-        <p className="text-xs text-[#999999] mb-4">
-          Kelola data katalog dan kuantitas stok inventaris Dinasti Musik.
-        </p>
-
-        {errorMsg && (
-          <div className="p-3 mb-4 bg-red-950/40 border border-red-500/40 text-xs text-red-400 font-medium">
-            {errorMsg}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="space-y-3.5">
-          <div>
-            <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-              Nama Instrumen
-            </label>
-            <input
-              type="text"
-              required
-              value={form.name}
-              onChange={set("name")}
-              placeholder="Contoh: Fender American Professional II"
-              className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-                Brand / Pabrikan
-              </label>
-              <input
-                type="text"
-                required
-                value={form.brand}
-                onChange={set("brand")}
-                placeholder="Fender, Yamaha, Roland..."
-                className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-                Kategori
-              </label>
-              <select
-                value={form.category}
-                onChange={set("category")}
-                className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-              >
-                {CATEGORIES.map((cat) => (
-                  <option key={cat} value={cat}>
-                    {cat}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-                Harga (IDR)
-              </label>
-              <input
-                type="number"
-                required
-                min={0}
-                value={form.price}
-                onChange={set("price")}
-                placeholder="15000000"
-                className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-              />
-            </div>
-
-            <div>
-              <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-                Jumlah Stok
-              </label>
-              <input
-                type="number"
-                required
-                min={0}
-                value={form.stock}
-                onChange={set("stock")}
-                className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-              URL Foto Produk
-            </label>
-            <input
-              type="url"
-              value={form.image}
-              onChange={set("image")}
-              placeholder="https://images.unsplash.com/..."
-              className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-            />
-          </div>
-
-          <div>
-            <label className="text-[11px] font-semibold text-[#999999] block mb-1">
-              Deskripsi Teknis
-            </label>
-            <textarea
-              rows={3}
-              value={form.description}
-              onChange={set("description")}
-              placeholder="Spesifikasi kayu, pickup, frets, kelengkapan..."
-              className="w-full px-3 py-2 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] focus:outline-none focus:border-[#D97732]"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 pt-2">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 8 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+            className="bg-white border border-[#E5E5E0] rounded-2xl max-w-lg w-full p-6 sm:p-8 text-[#111111] shadow-xl relative max-h-[90vh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#292929] text-xs text-[#999999] hover:text-[#F3F0E8] hover:bg-[#222222] transition-colors"
+              className="absolute right-4 top-4 p-2 rounded-full bg-[#F7F7F5] hover:bg-[#ECECE8] text-[#666662] hover:text-[#111111] border border-[#E5E5E0] transition-colors cursor-pointer"
             >
-              Batal
+              <X className="w-4 h-4" />
             </button>
-            <button
-              type="submit"
-              disabled={loading}
-              className="px-5 py-2 bg-[#D97732] hover:bg-[#c46828] text-white text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
-            >
-              {loading ? "Menyimpan..." : "Simpan Produk"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+
+            <h3 className="font-semibold text-lg text-[#111111] mb-1">
+              {initialProduct ? "Edit Spesifikasi Instrumen" : "Tambah Instrumen Baru"}
+            </h3>
+            <p className="text-xs text-[#666662] mb-5">
+              Kelola data katalog dan kuantitas stok inventaris Dinasti Musik.
+            </p>
+
+            {errorMsg && (
+              <div className="p-3 mb-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-medium">
+                {errorMsg}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                  Nama Instrumen
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={set("name")}
+                  placeholder="Contoh: Fender American Professional II"
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662]/60 focus:outline-none focus:border-[#111111] transition-colors"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                    Brand / Pabrikan
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={form.brand}
+                    onChange={set("brand")}
+                    placeholder="Fender, Yamaha, Roland..."
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662]/60 focus:outline-none focus:border-[#111111] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                    Kategori
+                  </label>
+                  <select
+                    value={form.category}
+                    onChange={set("category")}
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] focus:outline-none focus:border-[#111111] transition-colors"
+                  >
+                    {CATEGORIES.map((cat) => (
+                      <option key={cat} value={cat}>
+                        {cat}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                    Harga (IDR)
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={form.price}
+                    onChange={set("price")}
+                    placeholder="15000000"
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662]/60 focus:outline-none focus:border-[#111111] transition-colors"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                    Jumlah Stok
+                  </label>
+                  <input
+                    type="number"
+                    required
+                    min={0}
+                    value={form.stock}
+                    onChange={set("stock")}
+                    className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] focus:outline-none focus:border-[#111111] transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                  URL Foto Produk
+                </label>
+                <input
+                  type="url"
+                  value={form.image}
+                  onChange={set("image")}
+                  placeholder="https://images.unsplash.com/..."
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662]/60 focus:outline-none focus:border-[#111111] transition-colors"
+                />
+              </div>
+
+              <div>
+                <label className="text-xs font-medium text-[#666662] block mb-1.5">
+                  Deskripsi Teknis
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.description}
+                  onChange={set("description")}
+                  placeholder="Spesifikasi kayu, pickup, frets, kelengkapan..."
+                  className="w-full px-3.5 py-2.5 bg-white border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662]/60 focus:outline-none focus:border-[#111111] transition-colors"
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-3 border-t border-[#E5E5E0]">
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="px-4 py-2 rounded-full border border-[#E5E5E0] text-xs font-medium text-[#666662] hover:text-[#111111] hover:bg-[#F7F7F5] transition-colors cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="px-5 py-2 rounded-full bg-[#111111] hover:bg-[#2A2A28] text-white text-xs font-medium transition-colors disabled:opacity-50 cursor-pointer"
+                >
+                  {loading ? "Menyimpan..." : "Simpan Produk"}
+                </button>
+              </div>
+            </form>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

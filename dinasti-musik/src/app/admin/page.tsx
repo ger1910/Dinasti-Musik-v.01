@@ -1,5 +1,6 @@
 "use client";
 import React, { useState, useEffect, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import { OwnerDashboardView } from "@/components/admin/OwnerDashboardView";
 import { ProductCrudModal } from "@/components/admin/ProductCrudModal";
 import { AdminSettingsView } from "@/components/admin/AdminSettingsView";
@@ -12,21 +13,37 @@ import {
   Settings,
   Plus,
   Edit2,
-  CheckCircle2,
-  Clock,
-  XCircle,
   CreditCard,
   Search,
-  Filter,
   RefreshCw,
   ShieldAlert,
   Trash2,
 } from "lucide-react";
 import { formatRupiah, formatDate } from "@/lib/utils";
 
+function ProductThumbnail({ src, alt }: { src?: string; alt: string }) {
+  const [failed, setFailed] = useState(false);
+
+  if (!src || failed) {
+    return (
+      <div className="w-11 h-11 rounded-lg border border-[#E5E5E0] bg-[#F7F7F5] flex items-center justify-center text-[#666662] shrink-0">
+        <Package className="w-4 h-4" />
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      onError={() => setFailed(true)}
+      className="w-11 h-11 object-cover rounded-lg border border-[#E5E5E0] bg-[#F7F7F5] shrink-0"
+    />
+  );
+}
+
 export default function AdminPage() {
   const { user, products, fetchData } = useApp();
-  // 4 Tabs: dashboard, products, orders, settings
   const [activeTab, setActiveTab] = useState<
     "dashboard" | "products" | "orders" | "settings"
   >("dashboard");
@@ -75,12 +92,14 @@ export default function AdminPage() {
 
   if (!user || user.role !== "owner") {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center p-6 text-center">
-        <div className="w-14 h-14 bg-red-950/40 border border-red-500/30 text-red-400 flex items-center justify-center mb-4">
-          <ShieldAlert className="w-7 h-7" />
+      <div className="min-h-[75vh] bg-[#F7F7F5] flex flex-col items-center justify-center p-6 text-center">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center mb-4">
+          <ShieldAlert className="w-6 h-6" />
         </div>
-        <h2 className="text-xl font-bold text-[#F3F0E8] mb-2">Akses Terbatas</h2>
-        <p className="text-xs text-[#999999] max-w-sm">
+        <h2 className="text-xl font-semibold text-[#111111] mb-2">
+          Akses Terbatas
+        </h2>
+        <p className="text-xs text-[#666662] max-w-sm">
           Halaman ini khusus diperuntukkan bagi Pengelola Toko Dinasti Musik.
         </p>
       </div>
@@ -122,7 +141,13 @@ export default function AdminPage() {
           )
         );
         setActionMessage(
-          `Status pesanan #${orderId} berhasil diubah ke ${newStatus}!`
+          `Status pesanan #${orderId} berhasil diubah ke ${
+            newStatus === "Completed"
+              ? "Selesai"
+              : newStatus === "Cancelled"
+              ? "Batal"
+              : "Pending"
+          }.`
         );
         setTimeout(() => setActionMessage(null), 3500);
       } else {
@@ -156,23 +181,40 @@ export default function AdminPage() {
   };
 
   const handleDeleteProduct = async (productId: string, productName: string) => {
-    if (!window.confirm(`Yakin ingin menghapus "${productName}" dari katalog?`)) return;
+    if (!window.confirm(`Yakin ingin menghapus "${productName}" dari katalog?`))
+      return;
     try {
-      const res = await fetch(`/api/products/${productId}`, { method: "DELETE" });
+      const res = await fetch(`/api/products/${productId}`, {
+        method: "DELETE",
+      });
       if (res.ok) {
         await fetchData();
         setActionMessage(`Produk "${productName}" berhasil dihapus.`);
         setTimeout(() => setActionMessage(null), 3500);
       } else {
         const err = await res.json();
-        setActionMessage(`Gagal menghapus produk: ${err.error || "Terjadi kesalahan"}`);
+        setActionMessage(
+          `Gagal menghapus produk: ${err.error || "Terjadi kesalahan"}`
+        );
       }
     } catch {
       setActionMessage("Gagal menghubungi server untuk menghapus produk.");
     }
   };
 
-  // Filtered orders
+  // Live counts per status tab
+  const pendingCount = orders.filter(
+    (o) =>
+      o.status === "Pending" ||
+      o.status === "Confirmed" ||
+      o.status === "Processing"
+  ).length;
+  const completedCount = orders.filter((o) => o.status === "Completed").length;
+  const cancelledCount = orders.filter((o) => o.status === "Cancelled").length;
+
+  // Fixed Order Search Filter: partial order ID (ignoring leading #), name, email, and item names
+  const normalizedSearch = orderSearch.trim().replace(/^#/, "").toLowerCase();
+
   const filteredOrders = orders.filter((o) => {
     const matchesFilter =
       orderFilter === "all"
@@ -187,458 +229,465 @@ export default function AdminPage() {
         ? o.status === "Cancelled"
         : true;
 
-    const matchesSearch = !orderSearch.trim()
-      ? true
-      : o.id.toLowerCase().includes(orderSearch.toLowerCase()) ||
-        o.customerName.toLowerCase().includes(orderSearch.toLowerCase()) ||
-        o.customerEmail.toLowerCase().includes(orderSearch.toLowerCase());
+    if (!normalizedSearch) return matchesFilter;
 
-    return matchesFilter && matchesSearch;
+    const matchesId = (o.id || "").toLowerCase().includes(normalizedSearch);
+    const matchesName = (o.customerName || "")
+      .toLowerCase()
+      .includes(normalizedSearch);
+    const matchesEmail = (o.customerEmail || "")
+      .toLowerCase()
+      .includes(normalizedSearch);
+    const matchesItems = (o.items || []).some((item) =>
+      (item.name || "").toLowerCase().includes(normalizedSearch)
+    );
+
+    return (
+      matchesFilter &&
+      (matchesId || matchesName || matchesEmail || matchesItems)
+    );
   });
 
+  const tabs = [
+    { id: "dashboard" as const, label: "Ringkasan", icon: BarChart3 },
+    { id: "products" as const, label: "Produk", icon: Package },
+    {
+      id: "orders" as const,
+      label: "Order",
+      icon: ShoppingBag,
+      count: orders.length,
+    },
+    { id: "settings" as const, label: "Pengaturan", icon: Settings },
+  ];
+
   return (
-    <div className="max-w-[1400px] mx-auto py-8 px-4 sm:px-6 animate-in fade-in">
-      {/* Admin Top Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8 bg-[#181818] text-[#F3F0E8] p-6 sm:p-8 border border-[#292929]">
-        <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 bg-[#D97732] text-white text-[10px] font-bold uppercase tracking-wider">
-              Admin Portal
-            </span>
-          </div>
-          <h1 className="font-bold text-2xl sm:text-3xl tracking-tight">
-            Manajemen Toko Dinasti Musik
-          </h1>
-          <p className="text-xs text-[#999999] mt-1">
-            Monitoring performa penjualan, katalog instrumen, kontrol transaksi pelanggan, dan konfigurasi toko.
-          </p>
-        </div>
-
-        {/* 4 Tabs */}
-        <div className="flex flex-wrap items-center gap-1.5 bg-[#141414] p-1.5 border border-[#292929]">
-          <button
-            onClick={() => setActiveTab("dashboard")}
-            className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
-              activeTab === "dashboard"
-                ? "bg-[#D97732] text-white"
-                : "text-[#999999] hover:text-[#F3F0E8]"
-            }`}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            <span>Dashboard</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("products")}
-            className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
-              activeTab === "products"
-                ? "bg-[#D97732] text-white"
-                : "text-[#999999] hover:text-[#F3F0E8]"
-            }`}
-          >
-            <Package className="w-3.5 h-3.5" />
-            <span>Produk</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("orders")}
-            className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
-              activeTab === "orders"
-                ? "bg-[#D97732] text-white"
-                : "text-[#999999] hover:text-[#F3F0E8]"
-            }`}
-          >
-            <ShoppingBag className="w-3.5 h-3.5" />
-            <span>Order</span>
-            {orders.length > 0 && (
-              <span className="px-1.5 py-0.2 bg-black/40 text-[10px] font-bold">
-                {orders.length}
-              </span>
-            )}
-          </button>
-
-          <button
-            onClick={() => setActiveTab("settings")}
-            className={`px-3.5 py-2 text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-1.5 ${
-              activeTab === "settings"
-                ? "bg-[#D97732] text-white"
-                : "text-[#999999] hover:text-[#F3F0E8]"
-            }`}
-          >
-            <Settings className="w-3.5 h-3.5" />
-            <span>Pengaturan</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Action Message Alert */}
-      {actionMessage && (
-        <div className="mb-6 p-3.5 bg-emerald-950/40 border border-emerald-500/40 text-emerald-400 text-xs font-semibold flex items-center justify-between">
-          <span>{actionMessage}</span>
-          <button
-            onClick={() => setActionMessage(null)}
-            className="text-emerald-400 hover:text-white font-bold ml-4"
-          >
-            ✕
-          </button>
-        </div>
-      )}
-
-      {/* TAB 1: DASHBOARD */}
-      {activeTab === "dashboard" && (
-        <div className="space-y-8">
-          <OwnerDashboardView />
-        </div>
-      )}
-
-      {/* TAB 2: PRODUK */}
-      {activeTab === "products" && (
-        <div className="space-y-6">
-          <div className="flex justify-between items-center bg-[#181818] p-5 border border-[#292929]">
-            <div>
-              <h3 className="font-bold text-sm uppercase tracking-wider text-[#F3F0E8]">
-                Inventaris Produk Dinasti Musik
-              </h3>
-              <p className="text-xs text-[#999999] mt-0.5">
-                Total {products.length} instrumen terdaftar
-              </p>
-            </div>
-            <button
-              onClick={() => {
-                setEditingProduct(null);
-                setIsCrudOpen(true);
-              }}
-              className="px-4 py-2 bg-[#D97732] hover:bg-[#c46828] text-white text-xs font-semibold uppercase tracking-wider transition-colors flex items-center gap-1.5"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Tambah Produk</span>
-            </button>
+    <div className="min-h-screen bg-[#F7F7F5] text-[#111111]">
+      <div className="max-w-[1280px] mx-auto py-8 px-4 sm:px-6">
+        {/* Clean Editorial Admin Header */}
+        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-5 mb-8 pb-6 border-b border-[#E5E5E0]">
+          <div>
+            <h1 className="font-semibold text-2xl sm:text-3xl tracking-tight text-[#111111]">
+              Workspace Dinasti Musik
+            </h1>
+            <p className="text-xs sm:text-sm text-[#666662] mt-1">
+              Kelola ringkasan penjualan, inventaris instrumen, pesanan pelanggan, dan profil toko.
+            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {products.map((p) => (
-              <div
-                key={p.id}
-                className="p-5 bg-[#181818] border border-[#292929] flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 mb-2">
-                    <div>
-                      <span className="text-[10px] text-[#D97732] font-bold uppercase tracking-wider">
-                        {p.brand} • {p.category}
-                      </span>
-                      <h4 className="font-bold text-sm text-[#F3F0E8] mt-0.5 line-clamp-1">
-                        {p.name}
-                      </h4>
-                    </div>
+          {/* Minimalist Segmented Tab Navigation */}
+          <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-[#E5E5E0]">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3.5 py-2 rounded-lg text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer ${
+                    isActive
+                      ? "bg-[#111111] text-white"
+                      : "text-[#666662] hover:text-[#111111] hover:bg-[#F7F7F5]"
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{tab.label}</span>
+                  {typeof tab.count === "number" && tab.count > 0 && (
                     <span
-                      className={`px-2 py-0.5 text-[10px] font-bold border ${
-                        p.stock <= 2
-                          ? "bg-red-500/10 border-red-500/30 text-red-400"
-                          : "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-semibold tabular-nums ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "bg-[#F7F7F5] text-[#666662]"
                       }`}
                     >
-                      Stok: {p.stock}
+                      {tab.count}
                     </span>
-                  </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-                  <p className="font-bold text-base text-[#D97732] mb-4">
-                    {formatRupiah(p.price)}
-                  </p>
+        {/* Action Message Alert */}
+        {actionMessage && (
+          <div className="mb-6 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-medium flex items-center justify-between">
+            <span>{actionMessage}</span>
+            <button
+              type="button"
+              onClick={() => setActionMessage(null)}
+              className="text-emerald-700 hover:text-emerald-900 font-semibold ml-4 cursor-pointer"
+            >
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* Smooth Tab Transitions */}
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeTab}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+          >
+            {/* TAB 1: RINGKASAN */}
+            {activeTab === "dashboard" && <OwnerDashboardView />}
+
+            {/* TAB 2: PRODUK (Inventory Table with Thumbnails) */}
+            {activeTab === "products" && (
+              <div className="space-y-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 sm:px-6 rounded-2xl border border-[#E5E5E0]">
+                  <div>
+                    <h2 className="font-semibold text-base text-[#111111]">
+                      Inventaris Produk
+                    </h2>
+                    <p className="text-xs text-[#666662] mt-0.5">
+                      {products.length} instrumen terdaftar dalam katalog
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingProduct(null);
+                      setIsCrudOpen(true);
+                    }}
+                    className="px-4 py-2.5 rounded-full bg-[#111111] hover:bg-[#2A2A28] text-white text-xs font-medium transition-colors flex items-center gap-1.5 self-start sm:self-auto cursor-pointer"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Tambah Produk</span>
+                  </button>
                 </div>
 
-                <div className="pt-3 border-t border-[#292929] flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-[#666666] font-mono">{p.id}</span>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => {
-                        setEditingProduct(p);
-                        setIsCrudOpen(true);
-                      }}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm active:scale-95"
-                      title="Edit Spesifikasi Instrumen"
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      onClick={() => handleDeleteProduct(p.id, p.name)}
-                      className="px-3 py-1.5 bg-red-600 hover:bg-red-500 text-white text-xs font-semibold rounded-lg transition-colors flex items-center gap-1.5 shadow-sm active:scale-95"
-                      title="Hapus Instrumen"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Hapus</span>
-                    </button>
+                <div className="bg-white border border-[#E5E5E0] rounded-2xl overflow-hidden">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="border-b border-[#E5E5E0] bg-[#F7F7F5]/60 text-[11px] font-medium text-[#666662]">
+                          <th className="py-3 px-6">Produk</th>
+                          <th className="py-3 px-4">Harga</th>
+                          <th className="py-3 px-4">Stok</th>
+                          <th className="py-3 px-6 text-right">Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#E5E5E0] text-xs">
+                        {products.map((p) => (
+                          <tr
+                            key={p.id}
+                            className="hover:bg-[#F7F7F5]/50 transition-colors"
+                          >
+                            <td className="py-3.5 px-6">
+                              <div className="flex items-center gap-3.5">
+                                <ProductThumbnail src={p.image} alt={p.name} />
+                                <div className="min-w-0">
+                                  <h4 className="font-semibold text-sm text-[#111111] truncate max-w-xs sm:max-w-sm">
+                                    {p.name}
+                                  </h4>
+                                  <span className="text-[11px] text-[#666662] block mt-0.5">
+                                    {p.brand} • {p.category}
+                                  </span>
+                                </div>
+                              </div>
+                            </td>
+
+                            <td className="py-3.5 px-4 font-semibold text-sm text-[#111111] tabular-nums whitespace-nowrap">
+                              {formatRupiah(p.price)}
+                            </td>
+
+                            <td className="py-3.5 px-4 whitespace-nowrap">
+                              <span
+                                className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-medium border tabular-nums ${
+                                  p.stock <= 0
+                                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                                    : p.stock <= 2
+                                    ? "bg-amber-50 text-amber-700 border-amber-200"
+                                    : "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                }`}
+                              >
+                                {p.stock <= 0
+                                  ? "Habis"
+                                  : p.stock <= 2
+                                  ? `Menipis (${p.stock})`
+                                  : `Ready (${p.stock})`}
+                              </span>
+                            </td>
+
+                            <td className="py-3.5 px-6 text-right whitespace-nowrap">
+                              <div className="inline-flex items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setEditingProduct(p);
+                                    setIsCrudOpen(true);
+                                  }}
+                                  className="px-2.5 py-1.5 rounded-lg bg-[#F7F7F5] hover:bg-[#ECECE8] border border-[#E5E5E0] text-[#111111] text-xs font-medium transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                  title="Edit Produk"
+                                >
+                                  <Edit2 className="w-3 h-3" />
+                                  <span>Edit</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handleDeleteProduct(p.id, p.name)
+                                  }
+                                  className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-rose-50 border border-[#E5E5E0] hover:border-rose-200 text-[#666662] hover:text-rose-700 text-xs font-medium transition-colors inline-flex items-center gap-1 cursor-pointer"
+                                  title="Hapus Produk"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                  <span>Hapus</span>
+                                </button>
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-        </div>
-      )}
+            )}
 
-      {/* TAB 3: ORDER */}
-      {activeTab === "orders" && (
-        <div className="space-y-6">
-          {/* Controls Bar */}
-          <div className="p-4 bg-[#181818] border border-[#292929] flex flex-col sm:flex-row justify-between items-center gap-4">
-            <div className="relative w-full sm:w-72">
-              <Search className="w-4 h-4 text-[#666666] absolute left-3 top-2.5" />
-              <input
-                type="text"
-                placeholder="Cari ID pesanan, customer..."
-                value={orderSearch}
-                onChange={(e) => setOrderSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 bg-[#141414] border border-[#292929] text-xs text-[#F3F0E8] placeholder:text-[#666666] focus:outline-none focus:border-[#D97732]"
-              />
-            </div>
-
-            <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto">
-              <Filter className="w-3.5 h-3.5 text-[#666666] shrink-0" />
-              <button
-                onClick={() => setOrderFilter("all")}
-                className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-colors border ${
-                  orderFilter === "all"
-                    ? "bg-[#D97732] text-white border-[#D97732]"
-                    : "bg-[#141414] text-[#999999] border-[#292929] hover:text-[#F3F0E8]"
-                }`}
-              >
-                Semua ({orders.length})
-              </button>
-              <button
-                onClick={() => setOrderFilter("pending")}
-                className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-colors border ${
-                  orderFilter === "pending"
-                    ? "bg-amber-600 text-white border-amber-600"
-                    : "bg-[#141414] text-amber-400 border-[#292929] hover:border-amber-500/40"
-                }`}
-              >
-                Pending
-              </button>
-              <button
-                onClick={() => setOrderFilter("completed")}
-                className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-colors border ${
-                  orderFilter === "completed"
-                    ? "bg-emerald-600 text-white border-emerald-600"
-                    : "bg-[#141414] text-emerald-400 border-[#292929] hover:border-emerald-500/40"
-                }`}
-              >
-                Selesai
-              </button>
-              <button
-                onClick={() => setOrderFilter("cancelled")}
-                className={`px-3 py-1 text-xs font-semibold uppercase tracking-wider transition-colors border ${
-                  orderFilter === "cancelled"
-                    ? "bg-red-600 text-white border-red-600"
-                    : "bg-[#141414] text-red-400 border-[#292929] hover:border-red-500/40"
-                }`}
-              >
-                Batal
-              </button>
-
-              <button
-                onClick={fetchOrders}
-                disabled={ordersLoading}
-                className="p-1.5 bg-[#141414] border border-[#292929] hover:bg-[#222222] text-[#999999] hover:text-[#F3F0E8] transition-colors ml-auto"
-                title="Refresh pesanan"
-              >
-                <RefreshCw
-                  className={`w-3.5 h-3.5 ${ordersLoading ? "animate-spin" : ""}`}
-                />
-              </button>
-            </div>
-          </div>
-
-          {/* Orders List */}
-          {ordersLoading && orders.length === 0 ? (
-            <div className="py-20 flex flex-col items-center justify-center">
-              <div className="w-8 h-8 border-2 border-[#D97732] border-t-transparent rounded-full animate-spin mb-3" />
-              <p className="text-xs font-semibold text-[#999999] uppercase tracking-wider">
-                Memuat Pesanan...
-              </p>
-            </div>
-          ) : filteredOrders.length === 0 ? (
-            <div className="p-12 bg-[#181818] border border-[#292929] text-center">
-              <ShoppingBag className="w-10 h-10 text-[#555555] mx-auto mb-3" />
-              <p className="text-sm font-semibold text-[#F3F0E8]">
-                Tidak ada pesanan ditemukan
-              </p>
-              <p className="text-xs text-[#777777] mt-1">
-                Sesuaikan kata kunci pencarian atau filter status transaksi
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredOrders.map((order) => {
-                const isUpdating = updatingOrderId === order.id;
-
-                return (
-                  <div
-                    key={order.id}
-                    className="p-5 bg-[#181818] border border-[#292929]"
-                  >
-                    {/* Header Row */}
-                    <div className="flex flex-wrap items-start justify-between gap-4 pb-3 border-b border-[#292929]">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-[#F3F0E8]">
-                            #{order.id}
-                          </span>
-                          <span
-                            className={`px-2 py-0.2 text-[10px] font-bold uppercase border ${
-                              order.status === "Completed"
-                                ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
-                                : order.status === "Cancelled"
-                                ? "bg-red-500/10 border-red-500/30 text-red-400"
-                                : "bg-amber-500/10 border-amber-500/30 text-amber-400"
-                            }`}
-                          >
-                            {order.status}
-                          </span>
-                        </div>
-                        <p className="text-xs text-[#999999] mt-1">
-                          Pemesan:{" "}
-                          <strong className="text-[#F3F0E8]">
-                            {order.customerName}
-                          </strong>{" "}
-                          ({order.customerEmail})
-                          {order.customerPhone && ` • WA: ${order.customerPhone}`}
-                        </p>
-                        <p className="text-[11px] text-[#666666] mt-0.5">
-                          Waktu Order: {formatDate(order.date)}
-                        </p>
-                      </div>
-
-                      {/* Status Action Buttons */}
-                      <div className="flex flex-col items-end gap-1.5">
-                        <span className="text-[10px] uppercase font-bold text-[#777777] tracking-wider">
-                          Ubah Status:
-                        </span>
-                        <div className="flex items-center gap-1 bg-[#141414] p-1 border border-[#292929]">
-                          <button
-                            type="button"
-                            disabled={isUpdating || order.status === "Completed"}
-                            onClick={() =>
-                              handleUpdateOrderStatus(order.id, "Completed")
-                            }
-                            className={`px-2.5 py-1 text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                              order.status === "Completed"
-                                ? "bg-emerald-600 text-white"
-                                : "text-emerald-400 hover:bg-emerald-500/10"
-                            }`}
-                          >
-                            <CheckCircle2 className="w-3 h-3" />
-                            <span>Selesai</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdating || order.status === "Pending"}
-                            onClick={() =>
-                              handleUpdateOrderStatus(order.id, "Pending")
-                            }
-                            className={`px-2.5 py-1 text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                              order.status === "Pending"
-                                ? "bg-amber-600 text-white"
-                                : "text-amber-400 hover:bg-amber-500/10"
-                            }`}
-                          >
-                            <Clock className="w-3 h-3" />
-                            <span>Pending</span>
-                          </button>
-
-                          <button
-                            type="button"
-                            disabled={isUpdating || order.status === "Cancelled"}
-                            onClick={() =>
-                              handleUpdateOrderStatus(order.id, "Cancelled")
-                            }
-                            className={`px-2.5 py-1 text-[11px] font-semibold transition-colors flex items-center gap-1 ${
-                              order.status === "Cancelled"
-                                ? "bg-red-600 text-white"
-                                : "text-red-400 hover:bg-red-500/10"
-                            }`}
-                          >
-                            <XCircle className="w-3 h-3" />
-                            <span>Batal</span>
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Order Items Details */}
-                    <div className="py-3 space-y-2">
-                      {order.items.map((item, idx) => (
-                        <div
-                          key={idx}
-                          className="flex items-center justify-between text-xs"
-                        >
-                          <div className="flex items-center gap-2.5">
-                            <span className="w-5 h-5 bg-[#141414] border border-[#292929] font-bold text-[#F3F0E8] flex items-center justify-center text-[10px]">
-                              {item.qty}x
-                            </span>
-                            <span className="text-[#F3F0E8]">{item.name}</span>
-                          </div>
-                          <span className="text-[#999999]">
-                            {formatRupiah(item.price * item.qty)}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    {/* Shipping and Footer Row */}
-                    <div className="pt-3 border-t border-[#292929] flex flex-col sm:flex-row justify-between sm:items-center gap-2">
-                      <div className="text-[11px] text-[#999999] flex items-center gap-2">
-                        <CreditCard className="w-3.5 h-3.5 text-[#666666]" />
-                        <span>
-                          Metode: <strong className="text-[#F3F0E8]">{order.paymentMethod}</strong>
-                        </span>
-                        <span>•</span>
-                        <span
-                          className={
-                            order.paymentStatus === "Paid"
-                              ? "text-emerald-400 font-semibold"
-                              : "text-amber-400 font-semibold"
-                          }
-                        >
-                          Status: {order.paymentStatus}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center justify-between sm:justify-end gap-3">
-                        <span className="text-[11px] text-[#777777] uppercase font-semibold">
-                          Total Tagihan:
-                        </span>
-                        <span className="font-bold text-sm text-[#D97732]">
-                          {formatRupiah(order.total)}
-                        </span>
-                      </div>
-                    </div>
+            {/* TAB 3: ORDER (Fixed Search & Compact Status Dropdown Pill) */}
+            {activeTab === "orders" && (
+              <div className="space-y-5">
+                {/* Controls Bar */}
+                <div className="p-4 bg-white border border-[#E5E5E0] rounded-2xl flex flex-col md:flex-row justify-between items-stretch md:items-center gap-3">
+                  <div className="relative w-full md:w-80">
+                    <Search className="w-4 h-4 text-[#666662] absolute left-3.5 top-2.5" />
+                    <input
+                      type="text"
+                      placeholder="Cari nomor order, nama, email, produk..."
+                      value={orderSearch}
+                      onChange={(e) => setOrderSearch(e.target.value)}
+                      className="w-full pl-9 pr-3 py-2 bg-[#F7F7F5] border border-[#E5E5E0] rounded-xl text-xs text-[#111111] placeholder:text-[#666662] focus:outline-none focus:bg-white focus:border-[#111111] transition-colors"
+                    />
                   </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-      )}
 
-      {/* TAB 4: SETTINGS */}
-      {activeTab === "settings" && (
-        <div className="space-y-6">
-          <AdminSettingsView />
-        </div>
-      )}
+                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+                    {[
+                      { id: "all", label: "Semua", count: orders.length },
+                      { id: "pending", label: "Pending", count: pendingCount },
+                      {
+                        id: "completed",
+                        label: "Selesai",
+                        count: completedCount,
+                      },
+                      {
+                        id: "cancelled",
+                        label: "Batal",
+                        count: cancelledCount,
+                      },
+                    ].map((f) => {
+                      const active = orderFilter === f.id;
+                      return (
+                        <button
+                          key={f.id}
+                          type="button"
+                          onClick={() => setOrderFilter(f.id)}
+                          className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors border cursor-pointer ${
+                            active
+                              ? "bg-[#111111] text-white border-[#111111]"
+                              : "bg-[#F7F7F5] text-[#666662] border-[#E5E5E0] hover:text-[#111111]"
+                          }`}
+                        >
+                          {f.label} ({f.count})
+                        </button>
+                      );
+                    })}
 
-      {/* Product Add/Edit Modal */}
-      <ProductCrudModal
-        isOpen={isCrudOpen}
-        initialProduct={editingProduct}
-        onClose={() => {
-          setIsCrudOpen(false);
-          setEditingProduct(null);
-        }}
-        onSave={handleSaveProduct}
-      />
+                    <button
+                      type="button"
+                      onClick={fetchOrders}
+                      disabled={ordersLoading}
+                      className="p-2 rounded-full bg-[#F7F7F5] border border-[#E5E5E0] hover:bg-[#ECECE8] text-[#666662] hover:text-[#111111] transition-colors ml-auto cursor-pointer"
+                      title="Refresh pesanan"
+                    >
+                      <RefreshCw
+                        className={`w-3.5 h-3.5 ${
+                          ordersLoading ? "animate-spin" : ""
+                        }`}
+                      />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Orders List */}
+                {ordersLoading && orders.length === 0 ? (
+                  <div className="py-20 flex flex-col items-center justify-center bg-white border border-[#E5E5E0] rounded-2xl">
+                    <div className="w-7 h-7 border-2 border-[#111111] border-t-transparent rounded-full animate-spin mb-3" />
+                    <p className="text-xs font-medium text-[#666662]">
+                      Memuat daftar pesanan...
+                    </p>
+                  </div>
+                ) : filteredOrders.length === 0 ? (
+                  <div className="p-12 bg-white border border-[#E5E5E0] rounded-2xl text-center">
+                    <ShoppingBag className="w-9 h-9 text-[#666662]/50 mx-auto mb-3" />
+                    <p className="text-sm font-semibold text-[#111111]">
+                      Tidak ada pesanan ditemukan
+                    </p>
+                    <p className="text-xs text-[#666662] mt-1">
+                      Sesuaikan kata kunci pencarian atau filter status transaksi.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {filteredOrders.map((order) => {
+                      const isUpdating = updatingOrderId === order.id;
+                      const currentSelectValue =
+                        order.status === "Completed"
+                          ? "Completed"
+                          : order.status === "Cancelled"
+                          ? "Cancelled"
+                          : "Pending";
+
+                      const statusPillClass =
+                        currentSelectValue === "Completed"
+                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                          : currentSelectValue === "Cancelled"
+                          ? "bg-rose-50 text-rose-700 border-rose-200"
+                          : "bg-amber-50 text-amber-700 border-amber-200";
+
+                      return (
+                        <div
+                          key={order.id}
+                          className="p-5 sm:p-6 bg-white border border-[#E5E5E0] rounded-2xl"
+                        >
+                          {/* Header Row */}
+                          <div className="flex flex-wrap items-start justify-between gap-4 pb-4 border-b border-[#E5E5E0]">
+                            <div>
+                              <div className="flex items-center gap-2.5">
+                                <span className="font-semibold text-sm text-[#111111] font-mono">
+                                  #{order.id}
+                                </span>
+                                <span
+                                  className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${statusPillClass}`}
+                                >
+                                  {currentSelectValue === "Completed"
+                                    ? "Selesai"
+                                    : currentSelectValue === "Cancelled"
+                                    ? "Batal"
+                                    : order.status}
+                                </span>
+                              </div>
+                              <p className="text-xs text-[#666662] mt-1.5">
+                                Pemesan:{" "}
+                                <strong className="text-[#111111] font-medium">
+                                  {order.customerName}
+                                </strong>{" "}
+                                ({order.customerEmail})
+                                {order.customerPhone &&
+                                  ` • WA: ${order.customerPhone}`}
+                              </p>
+                              <p className="text-[11px] text-[#666662] mt-0.5">
+                                {formatDate(order.date)}
+                              </p>
+                            </div>
+
+                            {/* Compact Status Dropdown Pill */}
+                            <div className="flex items-center gap-2">
+                              <label
+                                htmlFor={`status-${order.id}`}
+                                className="text-[11px] font-medium text-[#666662]"
+                              >
+                                Status:
+                              </label>
+                              <select
+                                id={`status-${order.id}`}
+                                disabled={isUpdating}
+                                value={currentSelectValue}
+                                onChange={(e) =>
+                                  handleUpdateOrderStatus(
+                                    order.id,
+                                    e.target.value as
+                                      | "Completed"
+                                      | "Pending"
+                                      | "Cancelled"
+                                  )
+                                }
+                                className={`px-3 py-1.5 rounded-full text-xs font-medium border focus:outline-none cursor-pointer transition-colors disabled:opacity-50 ${statusPillClass}`}
+                              >
+                                <option value="Pending">Pending</option>
+                                <option value="Completed">Selesai</option>
+                                <option value="Cancelled">Batal</option>
+                              </select>
+                            </div>
+                          </div>
+
+                          {/* Order Items Details */}
+                          <div className="py-3.5 space-y-2">
+                            {order.items.map((item, idx) => (
+                              <div
+                                key={idx}
+                                className="flex items-center justify-between text-xs"
+                              >
+                                <div className="flex items-center gap-2.5">
+                                  <span className="px-2 py-0.5 rounded-md bg-[#F7F7F5] border border-[#E5E5E0] font-medium text-[#111111] text-[11px] tabular-nums">
+                                    {item.qty}x
+                                  </span>
+                                  <span className="text-[#111111]">
+                                    {item.name}
+                                  </span>
+                                </div>
+                                <span className="text-[#666662] tabular-nums">
+                                  {formatRupiah(item.price * item.qty)}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+
+                          {/* Footer Row */}
+                          <div className="pt-3.5 border-t border-[#E5E5E0] flex flex-col sm:flex-row justify-between sm:items-center gap-2">
+                            <div className="text-xs text-[#666662] flex items-center gap-2">
+                              <CreditCard className="w-3.5 h-3.5" />
+                              <span>
+                                {order.paymentMethod} •{" "}
+                                <strong
+                                  className={
+                                    order.paymentStatus === "Paid"
+                                      ? "text-emerald-700 font-medium"
+                                      : "text-amber-700 font-medium"
+                                  }
+                                >
+                                  {order.paymentStatus}
+                                </strong>
+                              </span>
+                            </div>
+
+                            <div className="flex items-center justify-between sm:justify-end gap-2">
+                              <span className="text-xs text-[#666662]">
+                                Total Tagihan:
+                              </span>
+                              <span className="font-semibold text-sm text-[#111111] tabular-nums">
+                                {formatRupiah(order.total)}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 4: PENGATURAN */}
+            {activeTab === "settings" && <AdminSettingsView />}
+          </motion.div>
+        </AnimatePresence>
+
+        {/* Product Add/Edit Modal */}
+        <ProductCrudModal
+          isOpen={isCrudOpen}
+          initialProduct={editingProduct}
+          onClose={() => {
+            setIsCrudOpen(false);
+            setEditingProduct(null);
+          }}
+          onSave={handleSaveProduct}
+        />
+      </div>
     </div>
   );
 }

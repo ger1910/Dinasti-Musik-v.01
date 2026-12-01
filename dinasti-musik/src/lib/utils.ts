@@ -1,4 +1,4 @@
-﻿export function formatRupiah(number: number | string): string {
+export function formatRupiah(number: number | string): string {
   const num = typeof number === 'string'
     ? Number(number.replace(/[^\d.-]/g, ''))
     : Number(number);
